@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>PPDB SMP Budi Luhur</title>
+<meta name="claude:search" content="Aplikasi pendaftaran peserta didik baru (PPDB) untuk sekolah. Orang tua mengisi formulir tiga langkah, mengunggah berkas, mendapat nomor registrasi dan bukti dengan QR, lalu mengecek status. Admin melihat dashboard, memverifikasi dokumen, mengubah status, mengekspor CSV. Tampilan biru navy dengan aksen emas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f8fb;--surface:#ffffff;--ink:#14283b;--muted:#5a6f83;--line:#dbe5ee;
+  --navy:#0a2a4a;--navy2:#12406b;--gold:#e0b04a;--gold-ink:#3a2a05;--sky:#e8f1f9;
+  --ok-bg:#dcf3e3;--ok-ink:#14532d;--warn-bg:#fff0cf;--warn-ink:#7a4a05;--bad-bg:#fbdcdc;--bad-ink:#7f1d1d;--info-bg:#dbeafe;--info-ink:#1e40af;
+  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;--font-body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1722;--surface:#13202e;--ink:#e6eef6;--muted:#9bb0c4;--line:#243649;
+  --navy:#9cc4ec;--navy2:#2a5f94;--gold:#e0b04a;--gold-ink:#241a03;--sky:#17293b;
+  --ok-bg:#16351f;--ok-ink:#b6e6c3;--warn-bg:#3b2d10;--warn-ink:#f2d594;--bad-bg:#431a1a;--bad-ink:#f5b9b9;--info-bg:#18305a;--info-ink:#bcd3ff;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1722;--surface:#13202e;--ink:#e6eef6;--muted:#9bb0c4;--line:#243649;
+  --navy:#9cc4ec;--navy2:#2a5f94;--gold:#e0b04a;--gold-ink:#241a03;--sky:#17293b;
+  --ok-bg:#16351f;--ok-ink:#b6e6c3;--warn-bg:#3b2d10;--warn-ink:#f2d594;--bad-bg:#431a1a;--bad-ink:#f5b9b9;--info-bg:#18305a;--info-ink:#bcd3ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-head);color:var(--navy);line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(1.6rem,4.6vw,2.6rem);font-weight:800}h2{font-size:1.35rem;font-weight:700}h3{font-size:1.05rem;font-weight:700}
+a{color:var(--navy2)}
+.wrap{max-width:1040px;margin:0 auto}
+.muted{color:var(--muted)}.small{font-size:.86rem}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:800;color:var(--navy);text-decoration:none;min-width:0}
+.brand img{height:38px;width:auto;border-radius:6px}
+nav{display:flex;gap:2px 6px;flex-wrap:wrap;align-items:center}
+nav a{padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;font-size:.93rem}
+nav a:hover{background:var(--sky)}nav a.on{background:var(--navy);color:var(--bg);font-weight:600}
+:root:not([data-theme="dark"]) nav a.on{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:10px 18px;font:600 .95rem var(--font-body);cursor:pointer;text-decoration:none;background:var(--navy);color:#fff;min-height:42px}
+.btn.gold{background:var(--gold);color:var(--gold-ink)}.btn.line{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}
+.btn.sm{padding:6px 12px;min-height:34px;font-size:.86rem;border-radius:8px}.btn.danger{background:var(--bad-bg);color:var(--bad-ink)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{--hero:none;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:44px max(16px,env(safe-area-inset-left,0px));color:#fff;background:linear-gradient(115deg,rgba(10,42,74,.94),rgba(18,64,107,.8)),var(--hero) center/cover #0a2a4a}
+.hero h1{color:#fff}.hero p{max-width:560px;opacity:.9}.kicker{color:var(--gold);font-weight:700;letter-spacing:.08em;font-size:.8rem}
+.hero .btn.line{color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+section.blk{padding-block:34px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.stat .n{font-family:var(--font-head);font-size:1.9rem;font-weight:800;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--sky);color:var(--navy)}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink)}.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}.pill.bad{background:var(--bad-bg);color:var(--bad-ink)}.pill.info{background:var(--info-bg);color:var(--info-ink)}
+.flow{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.flow li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}
+.flow li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+:root:not([data-theme="dark"]) .flow li::before{color:#fff}
+.gal{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+.gal figure{margin:0}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;cursor:zoom-in;display:block;background:var(--sky)}
+.gal figcaption{font-size:.84rem;color:var(--muted);margin-top:4px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;min-height:42px}
+textarea{min-height:76px;resize:vertical}
+input[type=file]{padding:7px}
+.f{min-width:0}.f.bad input,.f.bad select,.f.bad textarea{border-color:#c0392b}.err{color:#c0392b;font-size:.82rem;margin-top:3px}
+:root[data-theme="dark"] .err,:root:not([data-theme="light"]) .err{color:#f19a8f}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:12px}
+.row.full>.f:only-child{grid-column:1/-1}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 18px}
+.stepper div{padding:9px 6px;text-align:center;border-radius:10px;background:var(--sky);color:var(--muted);font-weight:600;font-size:.86rem}
+.stepper .on{background:var(--navy);color:var(--bg)}.stepper .done{background:var(--ok-bg);color:var(--ok-ink)}
+:root:not([data-theme="dark"]) .stepper .on{color:#fff}
+.photo{width:110px;height:140px;object-fit:cover;border-radius:10px;border:2px dashed var(--line);background:var(--sky)}
+.alert{padding:11px 14px;border-radius:10px;margin-bottom:14px}
+.alert.ok{background:var(--ok-bg);color:var(--ok-ink)}.alert.warn{background:var(--warn-bg);color:var(--warn-ink)}.alert.bad{background:var(--bad-bg);color:var(--bad-ink)}.alert.info{background:var(--info-bg);color:var(--info-ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.9rem}
+th{background:var(--sky);color:var(--navy);font-weight:600;white-space:nowrap}tr:last-child td{border-bottom:0}
+td a{font-weight:600}
+dl.kv{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:5px 12px;margin:0;font-size:.9rem}dl.kv dt{color:var(--muted);font-weight:500}dl.kv dd{margin:0;word-break:break-word}
+.tl{list-style:none;margin:0;padding:0 0 0 6px;border-left:3px solid var(--line)}.tl li{position:relative;padding:0 0 14px 16px}
+.tl li::before{content:"";position:absolute;left:-10px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0}
+.bars i{display:block;width:100%;background:var(--navy2);border-radius:5px 5px 0 0;min-height:2px}.bars b{font-size:.72rem;color:var(--muted);font-weight:500}.bars em{font-style:normal;font-size:.72rem;font-weight:600}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.toolbar .f{flex:1 1 150px}
+.receipt{max-width:700px;margin:0 auto;border:2px solid var(--navy);border-radius:16px;padding:22px;background:var(--surface)}
+.receipt .qr{display:grid;place-items:center;padding:8px;background:#fff;border-radius:10px;min-height:100px;color:#333}
+.lb{position:fixed;inset:0;background:rgba(5,12,20,.88);z-index:50;display:grid;place-items:center;padding:20px}.lb img{max-width:100%;max-height:82vh;border-radius:10px}.lb p{color:#fff;text-align:center;margin:8px 0 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;max-width:90vw;font-weight:500}
+:root:not([data-theme="dark"]) .toast{color:#fff}
+footer.bot{margin-top:36px;padding-block:22px calc(22px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--muted);font-size:.86rem}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fd .3s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1}}}
+.ptabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px 0 12px;scrollbar-width:thin}
+.ptabs a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:.88rem;min-height:40px}
+.ptabs a.on{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+:root:not([data-theme="dark"]) .ptabs a.on{color:#fff}
+.accno{font-family:var(--font-head);font-weight:800;font-size:clamp(1.5rem,6vw,2.1rem);letter-spacing:.06em;color:var(--navy);margin:6px 0;word-break:break-all;font-variant-numeric:tabular-nums}
+.acct{border:2px solid var(--gold);background:linear-gradient(180deg,var(--sky),var(--surface))}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.linkbtn{background:none;border:0;color:var(--navy2);text-decoration:underline;font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left;word-break:break-all}
+.drow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.bar{height:8px;background:var(--sky);border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--navy2)}
+tfoot td{font-weight:800;background:var(--sky)}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+</head>
+<body>
+<script>
+/* Mode demo untuk GitHub Pages: pengganti runtime Claude. Data hanya tersimpan di browser ini (localStorage).
+   Unggah berkas dinonaktifkan. Buka dengan ?peran=admin untuk melihat sisi admin. */
+(function(){
+  var K="ppdb-demo-db", peran=new URLSearchParams(location.search).get("peran")==="admin";
+  function load(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return {}}}
+  function store(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+  var subs=[], cl=function(o){return JSON.parse(JSON.stringify(o))};
+  function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object")merge(a[k],b[k]);else a[k]=b[k]}return a}
+  function snap(id,d){return {id:id,exists:d!==undefined,data:function(){return d===undefined?undefined:cl(d)}}}
+  function fire(){subs.forEach(function(f){f()})}
+  function doc(p){return {
+    get:async function(){return snap(p.split("/").pop(),load()[p])},
+    set:async function(d){var o=load();o[p]=cl(d);store(o);fire()},
+    update:async function(d){var o=load();o[p]=merge(o[p]||{},cl(d));store(o);fire()},
+    delete:async function(){var o=load();delete o[p];store(o);fire()},
+    acquire:async function(){return {acquired:true}},
+    onSnapshot:function(cb){var run=function(){cb(snap(p.split("/").pop(),load()[p]))};subs.push(run);setTimeout(run,0);return function(){}}}}
+  function col(n){return {
+    add:async function(d){var o=load();o[n+"/"+Math.random().toString(36).slice(2)]=cl(d);store(o);fire()},
+    onSnapshot:function(cb){var run=function(){var o=load();cb({docs:Object.keys(o).filter(function(k){return k.indexOf(n+"/")===0&&k.split("/").length===2}).map(function(k){return snap(k.split("/")[1],o[k])})})};subs.push(run);setTimeout(run,0);return function(){}}}}
+  window.claude={use:async function(n){
+    if(n==="db")return {doc:doc,collection:col};
+    if(n==="assets")return null;
+    if(n==="downloads")return {save:async function(o){var b=new Blob([o.data],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=o.filename;a.click()}};
+    if(n==="user")return {id:async function(){return "demo-user"},canEdit:async function(){return peran},isOwner:async function(){return peran}};
+    return null}};
+  document.addEventListener("DOMContentLoaded",function(){var d=document.createElement("div");d.style.cssText="background:#fff0cf;color:#7a4a05;padding:8px 14px;text-align:center;font:600 13px system-ui";d.textContent="Mode demo: data hanya tersimpan di browser ini dan unggah berkas dinonaktifkan. Untuk pendaftaran sungguhan, gunakan versi server (Laravel).";document.body.prepend(d)});
+})();
+</script>
+<div class="wrap" id="app"><div class="empty">Memuat aplikasi…</div></div>
+<div id="lbHost"></div>
+<div id="toastHost"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+/* ---------- util ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const TZ = "Asia/Jakarta";
+const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: TZ });
+const fmtDate = iso => iso ? new Date(iso.length <= 10 ? iso + "T00:00:00" : iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: iso.length <= 10 ? undefined : TZ }) : "-";
+const fmtDT = iso => iso ? new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }) + " WIB" : "-";
+const rupiah = n => Number(n) > 0 ? "Rp " + Number(n).toLocaleString("id-ID") : "Gratis";
+const STATUSES = ["Pending", "Sedang Diverifikasi", "Perlu Perbaikan", "Diterima", "Ditolak"];
+const DOC_TYPES = { foto: "Foto Calon Siswa", kk: "Kartu Keluarga", akta: "Akta Kelahiran", ijazah: "Ijazah / SKL", lainnya: "Dokumen Pendukung" };
+const REQUIRED_DOCS = ["foto", "kk", "akta"];
+const EDU = ["Tidak sekolah", "SD", "SMP", "SMA/SMK", "D3", "S1", "S2", "S3"];
+const RELIGIONS = ["Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu"];
+const CATS = ["Futsal", "English Club", "Seni", "Bangunan", "Kegiatan Siswa"];
+const pillClass = s => ({ "Pembayaran Diterima": "ok", "Pembayaran Ditolak": "bad", "Menunggu Verifikasi": "info", "Belum Dibayar": "warn", "Diterima": "ok", "Valid": "ok", "Ditolak": "bad", "Perlu Perbaikan": "warn", "Sedang Diverifikasi": "info" }[s] || "");
+const pill = s => `<span class="pill ${pillClass(s)}">${esc(s)}</span>`;
+const DEF = {
+  school_name: "SMP Budi Luhur", logo: "", address: "Alamat sekolah (ubah di Admin → Pengaturan)", phone: "", email: "", website: "",
+  principal_name: "Kepala Sekolah", principal_greeting: "Selamat datang di PPDB online. Silakan mendaftar dan pantau prosesnya kapan saja.",
+  academic_year: "2026/2027", registration_start: "2026-01-05", registration_end: "2026-12-31", announcement_date: "",
+  is_open: true, quota: 180, fee: 0,
+  requirements: ["Lulusan SD/MI atau sederajat", "Foto calon siswa (JPG/PNG)", "Kartu Keluarga", "Akta Kelahiran", "Ijazah / SKL (jika sudah ada)"],
+  flow: ["Isi formulir pendaftaran online", "Unggah berkas persyaratan", "Simpan nomor registrasi dan bukti pendaftaran", "Panitia memverifikasi data dan berkas", "Cek status pendaftaran secara berkala", "Pengumuman hasil seleksi"],
+  paths: [{ name: "Reguler", description: "Seleksi berdasarkan kelengkapan berkas." }, { name: "Prestasi", description: "Untuk calon siswa berprestasi." }, { name: "Afirmasi", description: "Untuk keluarga kurang mampu." }]
+};
+
+/* ---------- state ---------- */
+const S = { db: null, assets: null, dl: null, uid: null, admin: false, setting: null, gallery: [], docs: [], route: "beranda", ready: false, dbError: null,
+  pay: null, fees: null, docreq: null, stages: null, payDocs: [], pvDocs: [], audit: [], owner: false, pChild: null, dr: null, pf: "", seen: new Set(),
+  filter: { q: "", status: "", path: "", from: "", to: "" }, page: 1, lastReg: null, busy: false, confirm: null };
+const cfg = () => ({ ...DEF, ...(S.setting || {}) });
+const kids = () => S.docs.flatMap(d => Object.values(d.children || {})).filter(c => !c.deleted).sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+const imgUrl = g => g.assetId ? "/_blob/" + g.assetId : "";
+const logoUrl = () => cfg().logoAsset ? "/_blob/" + cfg().logoAsset : "";
+const isOpen = () => { const c = cfg(); return !!c.is_open && today() >= c.registration_start && today() <= c.registration_end; };
+
+function toast(msg) {
+  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg;
+  $("#toastHost").replaceChildren(el); setTimeout(() => el.remove(), 3200);
+}
+function rand(chars, n) { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, x => chars[x % chars.length]).join(""); }
+async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join(""); }
+async function save(filename, data) {
+  if (!S.dl) { toast("Unduhan tidak tersedia di tampilan ini."); return; }
+  try { await S.dl.save({ filename, data }); toast("File disimpan."); }
+  catch (e) { if (e && e.code !== "declined") toast("Gagal menyimpan file (" + (e.code || "error") + ")."); }
+}
+
+/* ---------- layout ---------- */
+const NAV_PUB = [["beranda", "Beranda"], ["info", "Info PPDB"], ["pusat", "Pusat Informasi"], ["galeri", "Galeri"], ["cek-status", "Cek Status"]];
+const NAV_ADM = [["admin", "Dashboard"], ["pendaftar", "Pendaftar"], ["pembayaran", "Pembayaran"], ["galeri-admin", "Galeri admin"], ["pengaturan-pusat", "Pengaturan Pusat"], ["pengaturan-sekolah", "Pengaturan"]];
+function shell(inner) {
+  const c = cfg(), r = S.route.startsWith("rinci-") ? "pendaftar" : S.route.startsWith("pusat") ? "pusat" : S.route;
+  const link = ([k, t]) => `<a href="#${k}" class="${r === k ? "on" : ""}">${t}</a>`;
+  return `<header class="top"><a class="brand" href="#beranda">${logoUrl() ? `<img src="${logoUrl()}" alt="">` : ""}<span>${esc(c.school_name)}</span></a>
+    <nav aria-label="Menu utama">${NAV_PUB.map(link).join("")}<a href="#daftar" class="btn gold sm">Daftar</a>${S.admin ? `<span aria-hidden="true" class="muted">|</span>${NAV_ADM.map(link).join("")}` : ""}</nav></header>
+    <main class="fade" id="view">${inner}</main>
+    <footer class="bot">${esc(c.school_name)} · PPDB ${esc(c.academic_year)}${c.address ? " · " + esc(c.address) : ""}${c.phone ? " · " + esc(c.phone) : ""}${c.email ? " · " + esc(c.email) : ""}</footer>`;
+}
+function dbNotice() {
+  if (S.dbError) return `<div class="alert bad">Database tidak dapat dijangkau (${esc(S.dbError)}). Data yang tampil mungkin tidak terbaru.</div>`;
+  if (!S.db) return `<div class="alert warn">Penyimpanan data tidak tersedia di tampilan ini, jadi pendaftaran tidak bisa disimpan.</div>`;
+  return "";
+}
+
+/* ---------- public views ---------- */
+function vBeranda() {
+  const c = cfg(), total = kids().length, rem = Math.max(0, c.quota - total), acc = kids().filter(k => k.status === "Diterima").length;
+  const hero = S.gallery.find(g => g.category === "Bangunan") || S.gallery[0];
+  return `${dbNotice()}<section class="hero" style="${hero ? `--hero:url('${imgUrl(hero)}')` : ""}"><div class="kicker">PENERIMAAN PESERTA DIDIK BARU ${esc(c.academic_year)}</div>
+    <h1>Selamat datang di<br>${esc(c.school_name)}</h1><p>Daftar online, unggah berkas, dan pantau status pendaftaran kapan saja.</p>
+    <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" href="#daftar">Daftar Sekarang</a><a class="btn line" href="#cek-status">Cek Status</a><a class="btn line" href="#pusat">Pusat Informasi</a></p>
+    <span class="pill ${isOpen() ? "ok" : "warn"}">${isOpen() ? "Pendaftaran dibuka" : "Pendaftaran ditutup"}</span></section>
+    <section class="blk"><div class="grid">${[["Pendaftar", total], ["Kuota", c.quota], ["Sisa kuota", rem], ["Diterima", acc]].map(([l, n]) => `<div class="card stat"><div class="muted small">${l}</div><div class="n">${n}</div></div>`).join("")}</div>
+    ${S.admin ? "" : `<p class="muted small">Angka pendaftar hanya menghitung data yang dapat Anda lihat.</p>`}</section>
+    <section class="blk grid g2"><div><h2>Sambutan Kepala Sekolah</h2><p>${esc(c.principal_greeting)}</p><p><b>${esc(c.principal_name)}</b><br><span class="muted small">Kepala ${esc(c.school_name)}</span></p></div>
+      <div class="card"><h3>Jadwal pendaftaran</h3><p style="margin:0 0 8px">${fmtDate(c.registration_start)} – ${fmtDate(c.registration_end)}</p>${c.announcement_date ? `<p class="muted small" style="margin:0">Pengumuman: ${fmtDate(c.announcement_date)}</p>` : ""}<p><a class="btn line sm" href="#info">Selengkapnya</a></p></div></section>
+    <section class="blk"><h2>Alur pendaftaran</h2><ol class="flow">${c.flow.map(s => `<li>${esc(s)}</li>`).join("")}</ol></section>
+    ${S.gallery.length ? `<section class="blk"><h2>Galeri kegiatan</h2>${galGrid(S.gallery.slice(0, 6))}<p><a href="#galeri">Lihat semua foto →</a></p></section>` : ""}
+    <section class="blk"><h2>Kontak sekolah</h2><div class="grid"><div class="card"><div class="muted small">Alamat</div>${esc(c.address || "-")}</div><div class="card"><div class="muted small">Telepon</div>${esc(c.phone || "-")}</div><div class="card"><div class="muted small">Email</div>${esc(c.email || "-")}</div></div></section>`;
+}
+const galGrid = list => `<div class="gal">${list.map(g => `<figure><img loading="lazy" src="${imgUrl(g)}" alt="${esc(g.title)}" data-act="lb" data-src="${imgUrl(g)}" data-t="${esc(g.title)}"><figcaption>${esc(g.title)}</figcaption></figure>`).join("")}</div>`;
+function vInfo() {
+  const c = cfg();
+  return `<section class="blk"><h1>Informasi PPDB ${esc(c.academic_year)}</h1>
+    <div class="grid" style="margin-bottom:20px">${[["Status", isOpen() ? "Dibuka" : "Ditutup"], ["Kuota", c.quota], ["Pendaftar", kids().length], ["Total biaya", rp(feeTotal())]].map(([l, n]) => `<div class="card stat"><div class="muted small">${l}</div><div class="n" style="font-size:1.4rem">${esc(n)}</div></div>`).join("")}</div>
+    <div class="grid g2"><div><h2>Persyaratan</h2><ul>${c.requirements.map(r => `<li>${esc(r)}</li>`).join("")}</ul><h2>Jadwal</h2><p>Pendaftaran: ${fmtDate(c.registration_start)} – ${fmtDate(c.registration_end)}${c.announcement_date ? `<br>Pengumuman: ${fmtDate(c.announcement_date)}` : ""}</p></div>
+    <div><h2>Jalur pendaftaran</h2>${c.paths.map(p => `<div class="card" style="margin-bottom:8px"><b>${esc(p.name)}</b><div class="muted small">${esc(p.description || "")}</div></div>`).join("")}<h2 style="margin-top:18px">Alur</h2><ol class="flow">${c.flow.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div></div>
+    <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn gold" href="#daftar">Daftar Sekarang</a><a class="btn line" href="#pusat">Pusat Informasi dan Dokumen</a></p></section>`;
+}
+function vGaleri() {
+  const by = {}; S.gallery.forEach(g => (by[g.category] = by[g.category] || []).push(g));
+  return `<section class="blk"><h1>Galeri Kegiatan</h1>${S.gallery.length ? Object.keys(by).map(k => `<h2 style="margin-top:20px">${esc(k)}</h2>${galGrid(by[k])}`).join("") : `<div class="empty">Belum ada foto.</div>`}</section>`;
+}
+
+/* ---------- registration ---------- */
+const fld = (n, l, o = {}) => `<div class="f" data-f="${n}"><label for="${n}">${l}${o.req ? ' <span aria-hidden="true">*</span>' : ""}</label>${
+  o.sel ? `<select id="${n}" name="${n}"><option value="">Pilih</option>${o.sel.map(x => `<option>${esc(x)}</option>`).join("")}</select>`
+    : o.ta ? `<textarea id="${n}" name="${n}"></textarea>`
+      : `<input id="${n}" name="${n}" type="${o.type || "text"}" ${o.ph ? `placeholder="${o.ph}"` : ""} ${o.max ? `maxlength="${o.max}" inputmode="numeric"` : ""} ${o.file ? `accept="${o.file}"` : ""} autocomplete="off">`}<div class="err" hidden></div></div>`;
+function vDaftar() {
+  const c = cfg(), open = isOpen() && S.db && S.uid;
+  if (!open) return `${dbNotice()}<section class="blk"><h1>Formulir Pendaftaran</h1><div class="alert warn">${!S.db ? "Penyimpanan data tidak tersedia." : !S.uid ? "Anda perlu masuk ke akun Claude untuk mendaftar." : "Pendaftaran saat ini ditutup."} Lihat <a href="#info">informasi PPDB</a>.</div></section>`;
+  const canUp = !!S.assets;
+  return `<section class="blk"><h1>Formulir Pendaftaran</h1><p class="muted">Tahun ajaran ${esc(c.academic_year)}. Isian bertanda * wajib diisi.</p>
+  <div class="stepper" id="stepper"><div class="on">1. Data Siswa</div><div>2. Orang Tua</div><div>3. Dokumen</div></div><div id="formErr"></div>
+  <form id="reg" novalidate>
+   <div class="card step" data-s="0"><div class="row">${fld("nik", "NIK (16 digit)", { req: 1, max: 16 })}${fld("nisn", "NISN (10 digit)", { req: 1, max: 10 })}</div>
+    <div class="row full">${fld("full_name", "Nama lengkap", { req: 1 })}</div>
+    <div class="row">${fld("birth_place", "Tempat lahir", { req: 1 })}${fld("birth_date", "Tanggal lahir", { req: 1, type: "date" })}${fld("gender", "Jenis kelamin", { req: 1, sel: ["Laki-laki", "Perempuan"] })}${fld("religion", "Agama", { req: 1, sel: RELIGIONS })}</div>
+    <div class="row full">${fld("address", "Alamat lengkap", { req: 1, ta: 1 })}</div>
+    <div class="row">${fld("origin_school", "Asal sekolah", { req: 1 })}${fld("path", "Jalur pendaftaran", { req: 1, sel: c.paths.map(p => p.name) })}${fld("phone", "Nomor HP", { req: 1, type: "tel", ph: "081234567890" })}${fld("email", "Email", { type: "email" })}</div></div>
+   <div class="card step" data-s="1" hidden><h3>Ayah</h3><div class="row">${fld("father_name", "Nama ayah", { req: 1 })}${fld("father_job", "Pekerjaan ayah")}${fld("father_education", "Pendidikan ayah", { sel: EDU })}${fld("father_phone", "Nomor HP ayah", { type: "tel" })}</div>
+    <h3>Ibu</h3><div class="row">${fld("mother_name", "Nama ibu", { req: 1 })}${fld("mother_job", "Pekerjaan ibu")}${fld("mother_education", "Pendidikan ibu", { sel: EDU })}${fld("mother_phone", "Nomor HP ibu", { type: "tel" })}</div>
+    <div class="row full">${fld("parent_address", "Alamat orang tua", { req: 1, ta: 1 })}</div></div>
+   <div class="card step" data-s="2" hidden>${canUp ? `<p class="muted small">Format dan ukuran maksimal mengikuti ketentuan dokumen (lihat Pusat Informasi). Foto calon siswa wajib JPG/PNG.</p>
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><img id="prev" class="photo" alt="Pratinjau foto" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    <div style="flex:1;min-width:220px">${fld("doc_foto", "Foto calon siswa", { req: 1, type: "file", file: ".jpg,.jpeg,.png" })}</div></div>
+    <div class="row" style="margin-top:12px">${fld("doc_kk", "Kartu Keluarga", { req: 1, type: "file", file: ".pdf,.jpg,.jpeg,.png" })}${fld("doc_akta", "Akta Kelahiran", { req: 1, type: "file", file: ".pdf,.jpg,.jpeg,.png" })}${fld("doc_ijazah", "Ijazah / SKL (jika ada)", { type: "file", file: ".pdf,.jpg,.jpeg,.png" })}${fld("doc_lainnya", "Dokumen pendukung lain", { type: "file", file: ".pdf,.jpg,.jpeg,.png" })}</div>`
+    : `<div class="alert warn">Unggah berkas hanya tersedia untuk pemilik/editor halaman ini. Pendaftaran akan tersimpan tanpa berkas.</div>`}</div>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px"><button type="button" class="btn line" data-act="prev" style="visibility:hidden">← Kembali</button><button type="button" class="btn" data-act="next">Lanjut →</button><button type="submit" class="btn gold" id="sendBtn" hidden>Kirim Pendaftaran</button></div></form></section>`;
+}
+const V = {
+  nik: v => /^\d{16}$/.test(v) || "NIK harus 16 digit angka.", nisn: v => /^\d{10}$/.test(v) || "NISN harus 10 digit angka.",
+  full_name: v => v.length >= 3 || "Nama minimal 3 karakter.", birth_date: v => (v && v < today() && v > "1990-01-01") || "Tanggal lahir tidak valid.",
+  phone: v => /^(\+62|62|0)8\d{7,12}$/.test(v) || "Nomor HP tidak valid (contoh 081234567890).",
+  email: v => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || "Format email tidak valid.",
+  father_phone: v => !v || /^(\+62|62|0)8\d{7,12}$/.test(v) || "Nomor HP tidak valid.", mother_phone: v => !v || /^(\+62|62|0)8\d{7,12}$/.test(v) || "Nomor HP tidak valid."
+};
+const REQ = ["nik", "nisn", "full_name", "birth_place", "birth_date", "gender", "religion", "address", "origin_school", "path", "phone", "father_name", "mother_name", "parent_address"];
+const STEPFIELDS = [["nik", "nisn", "full_name", "birth_place", "birth_date", "gender", "religion", "address", "origin_school", "path", "phone", "email"], ["father_name", "father_phone", "mother_name", "mother_phone", "parent_address"], ["doc_foto", "doc_kk", "doc_akta", "doc_ijazah", "doc_lainnya"]];
+function fileErr(n, el) {
+  const t = n.slice(4), r = reqOf(t), f = el.files && el.files[0], req = r ? r.required : REQUIRED_DOCS.includes(t);
+  if (!f) return req && S.assets ? "Berkas wajib diunggah." : true;
+  const mx = Number(r?.maxMB) || 2; if (f.size > mx * 1024 * 1024) return "Ukuran maksimal " + mx + " MB.";
+  let ok = mimesOf(r?.formats || ["jpg", "png", "pdf"]); if (t === "foto") ok = ok.filter(x => x.startsWith("image/"));
+  return ok.includes(f.type) || "Format berkas tidak didukung.";
+}
+function checkField(form, n) {
+  const box = $(`[data-f="${n}"]`, form); if (!box) return true;
+  const el = $("[name]", box); let r = true;
+  if (n.startsWith("doc_")) { if (!S.assets) return true; r = fileErr(n, el); }
+  else { const v = el.value.trim(); r = REQ.includes(n) && !v ? "Wajib diisi." : (V[n] ? V[n](v) : true); }
+  const e = $(".err", box); box.classList.toggle("bad", r !== true); e.hidden = r === true; e.textContent = r === true ? "" : r;
+  return r === true;
+}
+function wireDaftar() {
+  const form = $("#reg"); if (!form) return;
+  let cur = 0; const steps = [...form.querySelectorAll(".step")], tabs = [...$("#stepper").children];
+  const show = n => {
+    cur = n; steps.forEach((s, i) => s.hidden = i !== n); tabs.forEach((t, i) => t.className = i === n ? "on" : i < n ? "done" : "");
+    $('[data-act="prev"]').style.visibility = n ? "visible" : "hidden"; $('[data-act="next"]').hidden = n === 2; $("#sendBtn").hidden = n !== 2;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  form.addEventListener("click", e => {
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    if (a.dataset.act === "prev") show(cur - 1);
+    if (a.dataset.act === "next") { const ok = STEPFIELDS[cur].map(n => checkField(form, n)).every(Boolean); if (ok) show(cur + 1); else toast("Periksa isian yang berwarna merah."); }
+  });
+  form.addEventListener("change", e => { if (e.target.name) checkField(form, e.target.name); });
+  const foto = $("#doc_foto"); if (foto) foto.addEventListener("change", () => { const f = foto.files[0]; if (f && ["image/jpeg", "image/png"].includes(f.type)) $("#prev").src = URL.createObjectURL(f); });
+  form.addEventListener("submit", async e => {
+    e.preventDefault(); if (S.busy) return;
+    for (let i = 0; i < 3; i++) { const ok = STEPFIELDS[i].map(n => checkField(form, n)).every(Boolean); if (!ok) { show(i); toast("Periksa isian yang berwarna merah."); return; } }
+    S.busy = true; const btn = $("#sendBtn"); btn.disabled = true; btn.textContent = "Mengirim…";
+    try { const child = await submitReg(form); S.lastReg = child; location.hash = "sukses"; }
+    catch (err) { $("#formErr").innerHTML = `<div class="alert bad" role="alert">${esc(err.message || "Pendaftaran gagal. Coba lagi.")}</div>`; window.scrollTo({ top: 0, behavior: "smooth" }); }
+    finally { S.busy = false; btn.disabled = false; btn.textContent = "Kirim Pendaftaran"; }
+  });
+}
+async function claim(kind, val, label) {
+  const ref = S.db.doc("claims/" + (await sha(kind + ":" + val)).slice(0, 40));
+  const a = await ref.acquire({ holder: S.uid, ttlMs: 8000 });
+  if (!a.acquired) throw new Error(label + " sedang diproses. Coba lagi sebentar.");
+  const s = await ref.get(); if (s.exists && s.data()?.uid) throw new Error(label + " ini sudah terdaftar.");
+  await ref.set({ uid: S.uid, at: new Date().toISOString() }); return ref;
+}
+async function submitReg(form) {
+  const c = cfg(), g = n => ($(`[name="${n}"]`, form).value || "").trim();
+  if (!isOpen()) throw new Error("Pendaftaran sedang ditutup.");
+  const all = kids(); if (S.admin && all.length >= c.quota) throw new Error("Kuota pendaftaran sudah penuh.");
+  if (all.some(k => k.nik === g("nik"))) throw new Error("NIK ini sudah terdaftar.");
+  if (all.some(k => k.nisn === g("nisn"))) throw new Error("NISN ini sudah terdaftar.");
+  const uploaded = [], claims = [];
+  try {
+    const documents = [];
+    if (S.assets) for (const t of Object.keys(DOC_TYPES)) {
+      const f = $(`[name="doc_${t}"]`, form)?.files[0]; if (!f) continue;
+      const r = await S.assets.upload(f, { type: f.type }); uploaded.push(r.id);
+      documents.push({ type: t, name: f.name.slice(0, 120), size: f.size, mime: f.type, assetId: r.id, status: "Menunggu", notes: "" });
+    }
+    claims.push(await claim("nik", g("nik"), "NIK")); claims.push(await claim("nisn", g("nisn"), "NISN"));
+    const reg = `PPDB-${new Date().getFullYear()}-${rand("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 5)}`, now = new Date().toISOString();
+    const child = { reg, code: rand("abcdefghjkmnpqrstuvwxyz23456789", 16), uid: S.uid, created: now, status: "Pending", deleted: false,
+      nik: g("nik"), nisn: g("nisn"), full_name: g("full_name"), birth_place: g("birth_place"), birth_date: g("birth_date"), gender: g("gender"), religion: g("religion"),
+      address: g("address"), origin_school: g("origin_school"), path: g("path"), phone: g("phone"), email: g("email"),
+      father_name: g("father_name"), father_job: g("father_job"), father_education: g("father_education"), father_phone: g("father_phone"),
+      mother_name: g("mother_name"), mother_job: g("mother_job"), mother_education: g("mother_education"), mother_phone: g("mother_phone"), parent_address: g("parent_address"),
+      documents, history: [{ status: "Pending", notes: "Pendaftaran diterima sistem.", at: now, by: "Sistem" }] };
+    const ref = S.db.doc("applicants/" + S.uid), snap = await ref.get();
+    if (snap.exists) await ref.update({ children: { [reg]: child } }); else await ref.set({ uid: S.uid, children: { [reg]: child } });
+    return child;
+  } catch (e) {
+    for (const id of uploaded) S.assets.delete(id).catch(() => { });
+    for (const r of claims) r.delete().catch(() => { });
+    if (e && e.code && !e.message.includes("ini sudah") ) e.message = "Gagal menyimpan (" + e.code + "): " + (e.message || "");
+    throw e;
+  }
+}
+function qrText(k) { return `PPDB:${k.reg}:${k.code}`; }
+function vSukses() {
+  const k = S.lastReg; if (!k) { location.hash = "daftar"; return ""; }
+  return `<section class="blk"><div class="alert ok" role="status"><b>Pendaftaran berhasil dikirim.</b> Simpan nomor registrasi dan kode verifikasi berikut.</div>${receipt(k)}
+   <p style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="dlReceipt" data-reg="${esc(k.reg)}">Unduh bukti pendaftaran</button><a class="btn line" href="#cek-status">Cek status</a><a class="btn line" href="#daftar" data-act="again">Daftar anak lain</a></p></section>`;
+}
+function receipt(k) {
+  const c = cfg();
+  return `<div class="receipt"><div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px">${logoUrl() ? `<img src="${logoUrl()}" alt="" style="height:52px">` : ""}<div><b>${esc(c.school_name)}</b><div class="muted small">${esc(c.address)}</div></div></div>
+   <h2 style="text-align:center;margin-bottom:2px">BUKTI PENDAFTARAN PPDB</h2><p class="muted" style="text-align:center;margin-top:0">Tahun ajaran ${esc(c.academic_year)}</p>
+   <div class="grid g2" style="align-items:start"><dl class="kv"><dt>No. Registrasi</dt><dd><b style="font-size:1.1rem">${esc(k.reg)}</b></dd><dt>Kode verifikasi</dt><dd><code>${esc(k.code)}</code></dd><dt>Nama</dt><dd>${esc(k.full_name)}</dd><dt>NISN</dt><dd>${esc(k.nisn)}</dd><dt>TTL</dt><dd>${esc(k.birth_place)}, ${fmtDate(k.birth_date)}</dd><dt>Asal sekolah</dt><dd>${esc(k.origin_school)}</dd><dt>Jalur</dt><dd>${esc(k.path)}</dd><dt>Ayah / Ibu</dt><dd>${esc(k.father_name)} / ${esc(k.mother_name)}</dd><dt>Tanggal daftar</dt><dd>${fmtDT(k.created)}</dd><dt>Status</dt><dd>${pill(k.status)}</dd></dl>
+   <div style="text-align:center"><div class="qr" id="qr" data-t="${esc(qrText(k))}">QR…</div><div class="muted small" style="margin-top:4px">QR berisi kode verifikasi pendaftaran</div></div></div>
+   <p class="muted small" style="margin-bottom:0">Bukti ini menyatakan data telah diterima sistem, bukan tanda diterima sebagai siswa.</p></div>`;
+}
+function drawQR() {
+  const el = $("#qr"); if (!el) return; el.textContent = "";
+  if (window.QRCode) new QRCode(el, { text: el.dataset.t, width: 124, height: 124 }); else el.textContent = "QR tidak termuat";
+}
+function receiptHtml(k) {
+  const c = cfg(), qr = $("#qr canvas"); const img = qr ? `<img src="${qr.toDataURL()}" width="124" height="124" alt="QR">` : "";
+  const row = (a, b) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`;
+  return `<!doctype html><html lang="id"><meta charset="utf-8"><title>Bukti ${esc(k.reg)}</title><style>body{font:15px system-ui;max-width:680px;margin:24px auto;padding:0 16px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd}th{width:160px;color:#456}h1{font-size:1.3rem;text-align:center}.b{border:2px solid #0a2a4a;border-radius:14px;padding:20px}</style><div class="b"><h1>BUKTI PENDAFTARAN PPDB<br>${esc(c.school_name)}</h1><p style="text-align:center">Tahun ajaran ${esc(c.academic_year)}</p><table>${row("No. Registrasi", k.reg)}${row("Kode verifikasi", k.code)}${row("Nama", k.full_name)}${row("NISN", k.nisn)}${row("TTL", k.birth_place + ", " + fmtDate(k.birth_date))}${row("Asal sekolah", k.origin_school)}${row("Jalur", k.path)}${row("Ayah / Ibu", k.father_name + " / " + k.mother_name)}${row("Tanggal daftar", fmtDT(k.created))}${row("Status", k.status)}</table><p style="text-align:center">${img}</p><p style="font-size:.85rem;color:#567">Bukti ini bukan tanda diterima sebagai siswa.</p></div></html>`;
+}
+function vStatus(res) {
+  return `<section class="blk" style="max-width:640px;margin-inline:auto"><h1>Cek Status Pendaftaran</h1>
+   <form class="card" id="stf" novalidate><div class="f" style="margin-bottom:10px"><label for="s_reg">Nomor registrasi</label><input id="s_reg" placeholder="PPDB-2026-AB12C" value="${esc(S.q?.reg || "")}" autocomplete="off"></div>
+   <div class="f" style="margin-bottom:12px"><label for="s_sec">NIK atau kode verifikasi</label><input id="s_sec" autocomplete="off" value="${esc(S.q?.sec || "")}"><div class="muted small">Kode verifikasi ada di bukti pendaftaran.</div></div><button class="btn">Cek Status</button></form>
+   ${res === "none" ? `<div class="alert bad" role="alert" style="margin-top:14px">Data tidak ditemukan. Periksa nomor registrasi dan NIK / kode verifikasi.</div>` : ""}
+   ${res && res !== "none" ? `<div class="card fade" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><div class="muted small">${esc(res.reg)}</div><h2 style="margin:0">${esc(res.full_name)}</h2></div>${pill(res.status)}</div>
+    <p style="margin:12px 0 0">Pembayaran: ${pill(kidPayStatus(res.reg))} <a href="#pusat-bayar">Konfirmasi bayar</a></p><h3 style="margin-top:16px">Riwayat status</h3><ul class="tl">${(res.history || []).slice().reverse().map(h => `<li><b>${esc(h.status)}</b> <span class="muted small">· ${fmtDT(h.at)}</span>${h.notes ? `<div class="small">Catatan: ${esc(h.notes)}</div>` : ""}</li>`).join("")}</ul>
+    <button class="btn line sm" data-act="showReceipt" data-reg="${esc(res.reg)}">Lihat bukti pendaftaran</button></div>` : ""}</section>`;
+}
+
+/* ---------- admin ---------- */
+const needAdmin = fn => (...a) => S.admin ? fn(...a) : `<section class="blk"><div class="alert warn">Halaman ini hanya untuk admin (pemilik atau editor halaman).</div></section>`;
+const vDash = needAdmin(() => {
+  const list = kids(), c = cfg(), td = today();
+  const by = (f, keys) => keys.map(k => [k, list.filter(x => f(x) === k).length]);
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5); return d.toLocaleDateString("sv-SE", { timeZone: TZ }); });
+  const perDay = days.map(d => list.filter(x => new Date(x.created).toLocaleDateString("sv-SE", { timeZone: TZ }) === d).length), mx = Math.max(1, ...perDay);
+  const pays = allPays(), pc = st => pays.filter(p => payStatusOf(p) === st).length;
+  const cards = [["Total pendaftar", list.length], ["Hari ini", perDay[13]], ["Formulir lengkap (terkirim)", list.length], ["Dokumen belum lengkap", list.filter(k => { const d = docsDone(k); return d.done < d.total; }).length],
+    ["Pembayaran menunggu verifikasi", pc("Menunggu Verifikasi")], ["Pembayaran diterima", pc("Pembayaran Diterima")], ["Pembayaran ditolak", pc("Pembayaran Ditolak")],
+    ["Belum diverifikasi", list.filter(k => ["Pending", "Sedang Diverifikasi"].includes(k.status)).length], ...by(x => x.status, STATUSES).map(([k, n]) => [k, n]), ["Kuota", c.quota]];
+  return `<section class="blk"><h1>Dashboard</h1><span class="pill info" style="margin-bottom:10px">Masuk sebagai ${roleName()}</span><div class="grid" style="margin-bottom:18px">${cards.map(([l, n]) => `<div class="card stat"><div class="muted small">${l}</div><div class="n">${n}</div></div>`).join("")}</div>
+  <div class="grid g2"><div class="card"><h3>Pendaftar 14 hari terakhir</h3><div class="bars" role="img" aria-label="Grafik pendaftar per hari">${perDay.map((n, i) => `<div><em>${n || ""}</em><i style="height:${Math.round(n / mx * 100)}%"></i><b>${days[i].slice(8)}/${days[i].slice(5, 7)}</b></div>`).join("")}</div></div>
+  <div class="card"><h3>Berdasarkan jalur</h3><table style="min-width:0">${by(x => x.path, c.paths.map(p => p.name)).map(([k, n]) => `<tr><td>${esc(k)}</td><td style="text-align:right"><b>${n}</b></td></tr>`).join("")}</table></div></div>
+  <h2 style="margin-top:20px">Pendaftar terbaru</h2>${tbl(list.slice(0, 8))}
+  <div class="card" style="margin-top:18px"><h3>Verifikasi QR</h3><p class="muted small">Tempel isi QR bukti pendaftaran (format PPDB:nomor:kode).</p><form id="qrf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="qrin" placeholder="PPDB:PPDB-2026-AB12C:kode" style="flex:1 1 240px"><button class="btn">Periksa</button></form><div id="qrres"></div></div>
+  <div class="card" style="margin-top:14px"><h3>Backup data</h3><p class="muted small">Unduh seluruh data (pengaturan, galeri, pendaftar) sebagai JSON. File berisi data pribadi, simpan dengan aman.</p><button class="btn line" data-act="backup">Unduh backup</button></div></section>`;
+});
+function tbl(list) {
+  return list.length ? `<div class="tablewrap"><table><thead><tr><th>No. Registrasi</th><th>Nama</th><th>Jalur</th><th>Status</th><th>Tanggal</th></tr></thead><tbody>${list.map(k => `<tr><td><a href="#rinci-${esc(k.reg)}">${esc(k.reg)}</a></td><td>${esc(k.full_name)}</td><td>${esc(k.path)}</td><td>${pill(k.status)}</td><td>${fmtDT(k.created).replace(" WIB", "")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty card">Belum ada pendaftar.</div>`;
+}
+function filtered() {
+  const f = S.filter, q = f.q.toLowerCase();
+  return kids().filter(k => (!q || k.full_name.toLowerCase().includes(q) || k.reg.toLowerCase().includes(q) || k.nisn.includes(q)) && (!f.status || k.status === f.status) && (!f.path || k.path === f.path)
+    && (!f.from || new Date(k.created).toLocaleDateString("sv-SE", { timeZone: TZ }) >= f.from) && (!f.to || new Date(k.created).toLocaleDateString("sv-SE", { timeZone: TZ }) <= f.to));
+}
+const vList = needAdmin(() => {
+  const all = filtered(), per = 10, pages = Math.max(1, Math.ceil(all.length / per)); S.page = Math.min(S.page, pages);
+  const f = S.filter, c = cfg();
+  return `<section class="blk"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h1 style="margin:0">Pendaftar</h1><button class="btn line sm" data-act="csv">Export CSV (Excel)</button></div>
+  <form class="toolbar" id="flt" style="margin-top:14px"><div class="f"><label for="fq">Cari</label><input id="fq" value="${esc(f.q)}" placeholder="Nama / no. registrasi / NISN"></div>
+  <div class="f"><label for="fs">Status</label><select id="fs"><option value="">Semua</option>${STATUSES.map(s => `<option ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+  <div class="f"><label for="fp">Jalur</label><select id="fp"><option value="">Semua</option>${c.paths.map(p => `<option ${f.path === p.name ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
+  <div class="f"><label for="ff">Dari</label><input type="date" id="ff" value="${f.from}"></div><div class="f"><label for="ft">Sampai</label><input type="date" id="ft" value="${f.to}"></div><button class="btn sm">Terapkan</button></form>
+  ${tbl(all.slice((S.page - 1) * per, S.page * per))}<p class="muted small">${all.length} data · halaman ${S.page}/${pages}</p>
+  <div style="display:flex;gap:8px"><button class="btn line sm" data-act="pg" data-d="-1" ${S.page <= 1 ? "disabled" : ""}>← Sebelumnya</button><button class="btn line sm" data-act="pg" data-d="1" ${S.page >= pages ? "disabled" : ""}>Berikutnya →</button></div></section>`;
+});
+const vDetail = needAdmin(reg => {
+  const k = kids().find(x => x.reg === reg); if (!k) return `<section class="blk"><a href="#pendaftar">← Kembali</a><div class="empty card">Pendaftar tidak ditemukan.</div></section>`;
+  const cf = S.confirm === "del-" + reg;
+  return `<section class="blk"><a href="#pendaftar">← Kembali ke daftar</a><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px"><h1 style="margin:0">${esc(k.full_name)} ${pill(k.status)}</h1>
+   <div style="display:flex;gap:8px"><button class="btn line sm" data-act="dlReceipt" data-reg="${esc(k.reg)}">Unduh bukti</button><button class="btn danger sm" data-act="del" data-reg="${esc(k.reg)}">${cf ? "Klik lagi untuk menghapus" : "Hapus"}</button></div></div>
+  <div class="grid g2"><div class="card"><h3>Data calon siswa</h3><dl class="kv"><dt>No. Registrasi</dt><dd>${esc(k.reg)}</dd><dt>NIK</dt><dd>${esc(k.nik)}</dd><dt>NISN</dt><dd>${esc(k.nisn)}</dd><dt>TTL</dt><dd>${esc(k.birth_place)}, ${fmtDate(k.birth_date)}</dd><dt>JK / Agama</dt><dd>${esc(k.gender)} / ${esc(k.religion)}</dd><dt>Alamat</dt><dd>${esc(k.address)}</dd><dt>Asal sekolah</dt><dd>${esc(k.origin_school)}</dd><dt>Kontak</dt><dd>${esc(k.phone)} ${esc(k.email || "")}</dd><dt>Jalur</dt><dd>${esc(k.path)}</dd><dt>Mendaftar</dt><dd>${fmtDT(k.created)}</dd><dt>Pembayaran</dt><dd>${pill(kidPayStatus(k.reg))} <a href="#pembayaran">lihat</a></dd></dl></div>
+   <div class="card"><h3>Orang tua</h3><dl class="kv"><dt>Ayah</dt><dd>${esc(k.father_name)} · ${esc(k.father_job || "-")} · ${esc(k.father_education || "-")} · ${esc(k.father_phone || "-")}</dd><dt>Ibu</dt><dd>${esc(k.mother_name)} · ${esc(k.mother_job || "-")} · ${esc(k.mother_education || "-")} · ${esc(k.mother_phone || "-")}</dd><dt>Alamat</dt><dd>${esc(k.parent_address)}</dd></dl></div></div>
+  <h2 style="margin-top:20px">Dokumen</h2>${(k.documents || []).length ? `<div class="tablewrap"><table><thead><tr><th>Jenis</th><th>Berkas</th><th>Status</th><th>Verifikasi</th></tr></thead><tbody>${k.documents.map((d, i) => `<tr><td>${esc(docName(d.type))}</td><td><a href="/_blob/${esc(d.assetId)}" target="_blank" rel="noopener">${esc(d.name)}</a><div class="muted small">${Math.round(d.size / 1024)} KB</div></td><td>${pill(d.status)}<div class="small">${esc(d.notes || "")}</div></td>
+   <td><form class="docf" data-reg="${esc(k.reg)}" data-i="${i}" style="display:flex;gap:6px;flex-wrap:wrap"><select name="st" style="width:auto">${["Menunggu", "Valid", "Ditolak"].map(s => `<option ${d.status === s ? "selected" : ""}>${s}</option>`).join("")}</select><input name="nt" value="${esc(d.notes || "")}" placeholder="Catatan" style="width:150px"><button class="btn sm">Simpan</button></form></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty card">Tidak ada dokumen.</div>`}
+  <div class="grid g2" style="margin-top:20px"><div class="card"><h3>Ubah status</h3><form id="stf2" data-reg="${esc(k.reg)}"><div class="f" style="margin-bottom:10px"><label for="n_st">Status</label><select id="n_st">${STATUSES.map(s => `<option ${k.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div><div class="f" style="margin-bottom:10px"><label for="n_nt">Catatan untuk pendaftar</label><textarea id="n_nt" placeholder="Wajib diisi jika Perlu Perbaikan"></textarea></div><div class="err" id="n_err" hidden></div><button class="btn">Simpan status</button></form></div>
+  <div class="card"><h3>Riwayat status</h3><ul class="tl">${(k.history || []).slice().reverse().map(h => `<li><b>${esc(h.status)}</b> <span class="muted small">· ${fmtDT(h.at)} · ${esc(h.by || "")}</span>${h.notes ? `<div class="small">${esc(h.notes)}</div>` : ""}</li>`).join("")}</ul></div></div></section>`;
+});
+async function patchKid(reg, fn) {
+  const k = kids().find(x => x.reg === reg); if (!k) throw new Error("Data tidak ditemukan.");
+  const n = clone(k); fn(n); await S.db.doc("applicants/" + k.uid).update({ children: { [reg]: n } });
+}
+const vGalAdm = needAdmin(() => `<section class="blk"><h1>Galeri admin</h1>${S.assets ? `<form class="card toolbar" id="galf"><div class="f"><label for="g_t">Judul</label><input id="g_t" maxlength="120"></div><div class="f"><label for="g_c">Kategori</label><select id="g_c">${CATS.map(c => `<option>${c}</option>`).join("")}</select></div><div class="f"><label for="g_f">Foto (maks. 3 MB)</label><input type="file" id="g_f" accept="image/jpeg,image/png,image/webp"></div><button class="btn">Tambah</button></form><div id="galErr"></div>` : `<div class="alert warn">Unggah foto tersedia untuk pemilik/editor.</div>`}
+  ${S.gallery.length ? `<div class="gal">${S.gallery.map(g => `<figure><img src="${imgUrl(g)}" alt="${esc(g.title)}" style="cursor:default"><figcaption>${esc(g.title)} · ${esc(g.category)}<br><button class="btn danger sm" data-act="galdel" data-id="${esc(g.id)}">${S.confirm === "gal-" + g.id ? "Klik lagi untuk menghapus" : "Hapus"}</button></figcaption></figure>`).join("")}</div>` : `<div class="empty card">Belum ada foto.</div>`}</section>`);
+const vSet = needAdmin(() => {
+  const c = cfg(), v = (n, l, o = {}) => `<div class="f" data-f="${n}"><label for="c_${n}">${l}</label>${o.ta ? `<textarea id="c_${n}" rows="${o.ta}">${esc(o.val ?? c[n] ?? "")}</textarea>` : `<input id="c_${n}" type="${o.type || "text"}" value="${esc(o.val ?? c[n] ?? "")}">`}</div>`;
+  return `<section class="blk"><h1>Pengaturan</h1><div id="setErr"></div><form id="setf" class="card"><h3>Identitas sekolah</h3><div class="row">${v("school_name", "Nama sekolah")}<div class="f"><label for="c_logo">Logo (maks. 1 MB)</label><input type="file" id="c_logo" accept="image/png,image/jpeg,image/webp" ${S.assets ? "" : "disabled"}></div></div>
+  <div class="row full">${v("address", "Alamat", { ta: 2 })}</div><div class="row">${v("phone", "Telepon")}${v("email", "Email", { type: "email" })}${v("website", "Website")}${v("principal_name", "Nama kepala sekolah")}</div><div class="row full">${v("principal_greeting", "Sambutan kepala sekolah", { ta: 3 })}</div>
+  <h3>PPDB</h3><div class="row">${v("academic_year", "Tahun ajaran")}${v("registration_start", "Pendaftaran mulai", { type: "date" })}${v("registration_end", "Pendaftaran selesai", { type: "date" })}${v("announcement_date", "Tanggal pengumuman", { type: "date" })}
+  <div class="f"><label for="c_is_open">Status pendaftaran</label><select id="c_is_open"><option value="1" ${c.is_open ? "selected" : ""}>Dibuka</option><option value="0" ${c.is_open ? "" : "selected"}>Ditutup</option></select></div>${v("quota", "Kuota", { type: "number" })}${v("fee", "Biaya (Rp, 0 = gratis)", { type: "number" })}</div>
+  <div class="row full">${v("paths", "Jalur pendaftaran (satu per baris: Nama | Deskripsi)", { ta: 4, val: c.paths.map(p => p.name + " | " + (p.description || "")).join("\n") })}</div>
+  <div class="row">${v("requirements", "Persyaratan (satu per baris)", { ta: 6, val: c.requirements.join("\n") })}${v("flow", "Alur pendaftaran (satu per baris)", { ta: 6, val: c.flow.join("\n") })}</div><button class="btn">Simpan pengaturan</button></form></section>`;
+});
+
+/* ---------- Pusat Informasi & Dokumen PPDB/SPMB ---------- */
+const DEF_PAY = { bank: "BCA", account_no: "1393097764", account_name: "Ranti Nursyifa", admin_name: "Ranti", wa: "089658080889",
+  wa_message: "Halo Admin PPDB/SPMB, saya ingin mendapatkan informasi mengenai proses pendaftaran peserta didik baru.", proof_max_mb: 3 };
+const DEF_FEES = [
+  { id: "f1", name: "Biaya Pendaftaran", amount: 0, note: "" },
+  { id: "f2", name: "Biaya Seragam", amount: 650000, note: "Termasuk seragam batik, olahraga, dasi, dan perlengkapan sekolah lainnya." },
+  { id: "f3", name: "Biaya SPP", amount: 150000, note: "" }];
+const DEF_DOCS = [
+  { id: "foto", name: "Pas foto calon peserta didik 3x4", desc: "Foto terbaru, latar polos, wajah terlihat jelas.", formats: ["jpg", "png", "pdf"], maxMB: 2, required: true },
+  { id: "kk", name: "Kartu Keluarga (KK)", desc: "Scan atau foto KK yang terbaca jelas.", formats: ["jpg", "png", "pdf"], maxMB: 2, required: true },
+  { id: "akta", name: "Akta Kelahiran", desc: "Scan atau foto akta kelahiran calon peserta didik.", formats: ["jpg", "png", "pdf"], maxMB: 2, required: true },
+  { id: "ijazah", name: "Ijazah atau Surat Keterangan Lulus (SKL)", desc: "Unggah jika sudah tersedia.", formats: ["jpg", "png", "pdf"], maxMB: 2, required: false },
+  { id: "lainnya", name: "Dokumen pendukung lainnya", desc: "Hanya jika diperlukan.", formats: ["jpg", "png", "pdf"], maxMB: 2, required: false }];
+const DEF_STAGES = ["Pengisian formulir", "Pengumpulan persyaratan", "Pembayaran", "Verifikasi berkas", "Pengumuman hasil penerimaan"].map((n, i) => ({ id: "t" + (i + 1), name: n, start: "", end: "", note: "" }));
+const FMT = { jpg: ["image/jpeg"], png: ["image/png"], pdf: ["application/pdf"] };
+const PAY_ST = ["Menunggu Verifikasi", "Pembayaran Diterima", "Pembayaran Ditolak"];
+const payCfg = () => ({ ...DEF_PAY, ...(S.pay || {}) });
+const feeList = () => Array.isArray(S.fees?.items) ? S.fees.items : DEF_FEES;
+const docReqs = () => Array.isArray(S.docreq?.items) ? S.docreq.items : DEF_DOCS;
+const stageList = () => Array.isArray(S.stages?.items) ? S.stages.items : DEF_STAGES;
+const sumFees = a => a.reduce((s, f) => s + (Number(f.amount) || 0), 0);
+const feeTotal = () => sumFees(feeList());
+const rp = n => "Rp" + (Number(n) || 0).toLocaleString("id-ID");
+const reqOf = t => docReqs().find(d => d.id === t);
+const docName = t => reqOf(t)?.name || DOC_TYPES[t] || t;
+const mimesOf = fm => (fm || []).flatMap(x => FMT[x] || []);
+const acceptOf = fm => (fm || []).map(x => x === "jpg" ? ".jpg,.jpeg" : "." + x).join(",");
+const fmtLabel = fm => (fm || []).map(x => x.toUpperCase()).join(", ");
+const waNum = s => { let d = String(s || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "62" + d.slice(1); else if (d.startsWith("8")) d = "62" + d; return d; };
+const waLink = (num, msg) => "https://wa.me/" + waNum(num) + (msg ? "?text=" + encodeURIComponent(msg) : "");
+const mine = () => kids().filter(k => k.uid === S.uid);
+const allPays = () => S.payDocs.flatMap(d => Object.values(d.children || {})).sort((a, b) => (b.created || "").localeCompare(a.created || ""));
+const verdictOf = p => { for (const d of S.pvDocs) { const v = d.children?.[p.id]; if (v) return v; } return null; };
+const payStatusOf = p => verdictOf(p)?.status || "Menunggu Verifikasi";
+const kidPayStatus = reg => { const ps = allPays().filter(p => p.reg === reg); if (!ps.length) return "Belum Dibayar"; const st = ps.map(payStatusOf); return st.includes("Pembayaran Diterima") ? "Pembayaran Diterima" : st[0]; };
+const docsDone = k => { const rq = docReqs().filter(d => d.required), have = new Set((k.documents || []).map(d => d.type)); return { done: rq.filter(d => have.has(d.id)).length, total: rq.length }; };
+const stageState = s => { const t = today(); if (!s.start && !s.end) return "Belum dijadwalkan"; if (s.start && t < s.start) return "Akan datang"; if (s.end && t > s.end) return "Selesai"; return "Sedang berlangsung"; };
+const roleName = () => S.owner ? "Admin Master" : "Admin Sekolah";
+const fileLink = (id, mime, name) => !id ? "-" : (mime || "").startsWith("image/")
+  ? `<button type="button" class="linkbtn" data-act="lb" data-src="/_blob/${esc(id)}" data-t="${esc(name)}">${esc(name || "Lihat")}</button>`
+  : `<a href="/_blob/${esc(id)}" target="_blank" rel="noopener">${esc(name || "Lihat")}</a>`;
+const docPill = d => !d ? `<span class="pill warn">Belum diunggah</span>` : `<span class="pill ${d.status === "Valid" ? "ok" : d.status === "Ditolak" ? "bad" : "info"}">${d.status === "Menunggu" ? "Menunggu verifikasi" : esc(d.status)}</span>`;
+const ICO = {
+  home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', rekening: '<path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M2 10l10-6 10 6z"/>',
+  kontak: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>', dokumen: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/>',
+  biaya: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>', bayar: '<path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/>',
+  jadwal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/>' };
+const ico = n => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${ICO[n]}</svg>`;
+const PTABS = [["rekening", "Rekening"], ["kontak", "Kontak Admin"], ["dokumen", "Dokumen"], ["biaya", "Biaya"], ["bayar", "Konfirmasi Bayar"], ["jadwal", "Jadwal"]];
+const PDESC = { rekening: "Rekening resmi dan nominal yang dibayar.", kontak: "Hubungi admin lewat WhatsApp.", dokumen: "Persyaratan, unggah, dan status berkas.", biaya: "Rincian biaya dan total.", bayar: "Kirim bukti transfer, lihat statusnya.", jadwal: "Tahapan dan tanggal PPDB." };
+
+async function copyText(txt, msg) {
+  try { await navigator.clipboard.writeText(txt); toast(msg); return; } catch (e) { }
+  try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); if (ok) { toast(msg); return; } } catch (e) { }
+  toast("Tidak bisa menyalin otomatis. Salin manual: " + txt);
+}
+function audit(action, detail) {
+  if (!S.db) return; S.db.collection("audit").add({ at: new Date().toISOString(), by: S.uid, role: roleName(), action, detail: detail || "" }).catch(() => { });
+}
+const progressBar = (a, b) => `<div class="bar" role="img" aria-label="${a} dari ${b}"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></div>`;
+
+function vProgress(k) {
+  const dd = docsDone(k), ps = kidPayStatus(k.reg), fin = ["Diterima", "Ditolak"].includes(k.status);
+  const st = [["Formulir", "ok", "Terkirim"], ["Dokumen wajib", dd.done >= dd.total ? "ok" : "warn", dd.done + " dari " + dd.total],
+    ["Pembayaran", ps === "Pembayaran Diterima" ? "ok" : ps === "Pembayaran Ditolak" ? "bad" : ps === "Belum Dibayar" ? "warn" : "info", ps],
+    ["Verifikasi berkas", fin ? "ok" : k.status === "Sedang Diverifikasi" ? "info" : k.status === "Perlu Perbaikan" ? "warn" : "", k.status], ["Pengumuman", fin ? "ok" : "", fin ? k.status : "Belum ada"]];
+  return `<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><div class="muted small">Progres pendaftaran · ${esc(k.reg)}</div><h3 style="margin:0">${esc(k.full_name)}</h3></div></div>
+   <div class="grid" style="margin-top:12px">${st.map(([l, c, t], i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:10px"><div class="muted small">${i + 1}. ${l}</div><span class="pill ${c}" style="margin-top:4px">${esc(t)}</span></div>`).join("")}</div></div>`;
+}
+function vPusat(r) {
+  const tab = r === "pusat" ? "" : r.slice(6), ks = mine(), k = ks.find(x => x.reg === S.pChild) || ks[0];
+  const bar = `<div class="ptabs" role="navigation" aria-label="Menu Pusat Informasi"><a href="#pusat" class="${!tab ? "on" : ""}">${ico("home")}Ringkasan</a>${PTABS.map(([t, l]) => `<a href="#pusat-${t}" class="${tab === t ? "on" : ""}">${ico(t)}${l}</a>`).join("")}</div>`;
+  const sel = ks.length > 1 && ["dokumen", "bayar", ""].includes(tab) ? `<div class="f" style="max-width:340px;margin-bottom:12px"><label for="pchild">Calon peserta didik</label><select id="pchild">${ks.map(x => `<option value="${esc(x.reg)}" ${x.reg === k.reg ? "selected" : ""}>${esc(x.full_name)} (${esc(x.reg)})</option>`).join("")}</select></div>` : "";
+  const body = { "": () => pRingkas(k), rekening: pRekening, kontak: pKontak, dokumen: () => pDokumen(k), biaya: pBiaya, bayar: () => pBayar(k), jadwal: pJadwal }[tab];
+  return `<section class="blk"><div class="kicker">PUSAT INFORMASI</div><h1 style="font-size:clamp(1.4rem,4vw,2rem)">Pusat Informasi dan Dokumen PPDB/SPMB</h1>${bar}${sel}${body ? body() : `<div class="empty card">Halaman tidak ditemukan.</div>`}</section>`;
+}
+function pRingkas(k) {
+  const c = cfg();
+  return `${dbNotice()}<div class="alert ${isOpen() ? "ok" : "warn"}"><b>${isOpen() ? "Pendaftaran dibuka" : "Pendaftaran ditutup"}.</b> Periode ${fmtDate(c.registration_start)} sampai ${fmtDate(c.registration_end)}.</div>
+   ${k ? vProgress(k) : `<div class="alert info">${S.uid ? `Anda belum terdaftar. <a href="#daftar">Isi formulir pendaftaran</a> untuk melihat progres di sini.` : "Masuk ke akun Claude dan daftar untuk melihat progres pendaftaran di sini."}</div>`}
+   <div class="grid">${PTABS.map(([t, l]) => `<a class="card" href="#pusat-${t}" style="text-decoration:none;color:inherit"><div style="color:var(--navy)">${ico(t)}</div><h3 style="margin:6px 0 2px">${l}</h3><div class="muted small">${PDESC[t]}</div></a>`).join("")}</div>`;
+}
+function pRekening() {
+  const p = payCfg(), t = feeTotal(), fl = feeList();
+  return `<div class="grid g2"><div class="card acct"><div class="muted small" style="display:flex;gap:6px;align-items:center">${ico("rekening")} Rekening pembayaran resmi</div>
+    <div style="margin-top:8px"><span class="pill">${esc(p.bank)}</span></div><div class="accno" id="accno">${esc(p.account_no)}</div><div>Atas nama <b>${esc(p.account_name)}</b></div>
+    <div class="btnrow"><button class="btn" data-act="copy" data-v="${esc(p.account_no)}" data-m="Nomor rekening disalin.">Salin nomor rekening</button><a class="btn gold" href="#pusat-bayar">Konfirmasi pembayaran</a></div></div>
+   <div class="card"><div class="muted small">Nominal pembayaran sesuai rincian biaya</div><div class="n" style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--navy)">${rp(t)}</div>
+    <ul style="margin:8px 0;padding-left:18px">${fl.map(f => `<li>${esc(f.name)}: <b>${rp(f.amount)}</b></li>`).join("")}</ul><a href="#pusat-biaya">Lihat rincian biaya →</a></div></div>
+   <div class="alert warn" style="margin-top:14px" role="note"><b>Perhatian.</b> Pastikan nama pemilik rekening sesuai dengan informasi resmi ${esc(cfg().school_name)} sebelum melakukan pembayaran. Nama pemilik rekening yang tertera di sini: <b>${esc(p.account_name)}</b>. Jika ragu, hubungi admin lebih dulu.</div>
+   <p class="muted small">Setelah transfer, kirim bukti lewat <a href="#pusat-bayar">Konfirmasi Bayar</a>. Pembayaran dianggap diterima hanya setelah diverifikasi admin, bukan saat bukti diunggah.</p>`;
+}
+function pKontak() {
+  const p = payCfg(), link = waLink(p.wa, p.wa_message);
+  return `<div class="card" style="max-width:560px"><div class="muted small" style="display:flex;gap:6px;align-items:center">${ico("kontak")} Admin PPDB/SPMB</div><h2 style="margin:6px 0 2px">${esc(p.admin_name)}</h2>
+   <div style="font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums">${esc(p.wa)}</div><div class="muted small">WhatsApp</div>
+   <div class="btnrow"><a class="btn" id="waBtn" href="${esc(link)}" target="_blank" rel="noopener">Hubungi admin</a><button class="btn line" data-act="copy" data-v="${esc(p.wa)}" data-m="Nomor telepon disalin.">Salin nomor telepon</button></div>
+   <p class="muted small" style="margin-bottom:0">Pesan otomatis yang terisi: “${esc(p.wa_message)}”</p></div>`;
+}
+function pDokumen(k) {
+  const rq = docReqs(), dd = k ? docsDone(k) : null;
+  const head = k ? `<div class="card" style="margin-bottom:14px"><b>Kelengkapan dokumen wajib: ${dd.done} dari ${dd.total}</b>${progressBar(dd.done, dd.total)}</div>`
+    : `<div class="alert info">${S.uid ? `Unggah dokumen tersedia setelah Anda <a href="#daftar">mendaftar</a>. Berikut daftar persyaratan.` : "Masuk dan daftar untuk mengunggah dokumen. Berikut daftar persyaratan."}</div>`;
+  return `${head}<div class="grid g2">${rq.map(r => {
+    const d = k && (k.documents || []).find(x => x.type === r.id), can = k && S.assets && (!d || d.status !== "Valid");
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${esc(r.name)}</h3><span class="pill ${r.required ? "info" : ""}">${r.required ? "Wajib" : "Opsional"}</span></div>
+     <p class="muted small" style="margin:4px 0 8px">${esc(r.desc || "")}<br>Format ${fmtLabel(r.formats)} · maksimal ${esc(r.maxMB)} MB</p>
+     ${k ? `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${docPill(d)}${d ? fileLink(d.assetId, d.mime, d.name) : ""}</div>${d?.notes ? `<div class="small" style="margin-top:4px">Catatan admin: ${esc(d.notes)}</div>` : ""}
+     ${d?.status === "Valid" ? `<p class="muted small" style="margin:8px 0 0">Dokumen sudah diverifikasi dan tidak dapat diganti. Hubungi admin bila ada kesalahan.</p>` : ""}
+     ${can ? `<form class="docup" data-reg="${esc(k.reg)}" data-type="${esc(r.id)}" style="margin-top:10px;display:grid;gap:8px"><input type="file" name="file" accept="${acceptOf(r.formats)}" aria-label="Berkas ${esc(r.name)}"><div class="err" hidden></div><button class="btn sm" style="justify-self:start">${d ? "Ganti dokumen" : "Unggah"}</button></form>` : ""}
+     ${k && !S.assets ? `<p class="muted small">Unggah berkas tidak tersedia di tampilan ini.</p>` : ""}` : ""}</div>`;
+  }).join("")}</div>`;
+}
+function pBiaya() {
+  const fl = feeList();
+  return `<div class="tablewrap"><table style="min-width:460px"><thead><tr><th>No.</th><th>Komponen biaya</th><th>Keterangan</th><th class="num">Nominal</th></tr></thead><tbody>
+   ${fl.map((f, i) => `<tr><td>${i + 1}</td><td><b>${esc(f.name)}</b></td><td class="small">${esc(f.note || "-")}</td><td class="num">${rp(f.amount)}</td></tr>`).join("")}</tbody>
+   <tfoot><tr><td></td><td colspan="2">TOTAL</td><td class="num" id="feeTotalView">${rp(feeTotal())}</td></tr></tfoot></table></div>
+   <p class="muted small">Rincian sesuai penetapan sekolah. Total dihitung otomatis dari komponen di atas. <a href="#pusat-rekening">Lihat rekening pembayaran →</a></p>`;
+}
+function pJadwal() {
+  const c = cfg(), sl = stageList();
+  return `<div class="alert ${isOpen() ? "ok" : "warn"}"><b>${isOpen() ? "Pendaftaran sedang dibuka" : "Pendaftaran ditutup"}.</b> Periode pendaftaran: ${fmtDate(c.registration_start)} sampai ${fmtDate(c.registration_end)}.</div>
+   <ol class="tl" style="margin-top:8px">${sl.map((s, i) => { const st = stageState(s); return `<li><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>${i + 1}. ${esc(s.name)}</b><span class="pill ${{ "Selesai": "ok", "Sedang berlangsung": "info" }[st] || ""}">${st}</span></div>
+     <div class="small">${s.start || s.end ? `${s.start ? fmtDate(s.start) : "?"} sampai ${s.end ? fmtDate(s.end) : "?"}` : `<span class="muted">Tanggal belum ditetapkan sekolah</span>`}</div>${s.note ? `<div class="small muted">${esc(s.note)}</div>` : ""}</li>`; }).join("")}</ol>`;
+}
+function pBayar(k) {
+  if (!S.db) return dbNotice();
+  if (!S.uid) return `<div class="alert warn">Masuk ke akun Claude untuk mengirim konfirmasi pembayaran.</div>`;
+  if (!k) return `<div class="alert info">Konfirmasi pembayaran terhubung otomatis ke nomor pendaftaran Anda. <a href="#daftar">Daftar</a> terlebih dahulu.</div>`;
+  const p = payCfg(), pays = allPays().filter(x => x.reg === k.reg), st = kidPayStatus(k.reg);
+  const paid = pays.filter(x => payStatusOf(x) === "Pembayaran Diterima").reduce((s, x) => s + Number(x.amount || 0), 0);
+  const lastV = pays.map(x => [x, verdictOf(x)]).find(([, v]) => v && v.status !== "Menunggu Verifikasi");
+  const banner = lastV ? (lastV[1].status === "Pembayaran Diterima" ? `<div class="alert ok" role="status"><b>Pembayaran Anda diterima.</b> Diverifikasi ${fmtDT(lastV[1].at)}.${lastV[1].notes ? " Catatan: " + esc(lastV[1].notes) : ""}</div>`
+    : `<div class="alert bad" role="alert"><b>Pembayaran ditolak.</b> Alasan: ${esc(lastV[1].notes || "tidak dicantumkan")}. Silakan kirim ulang bukti yang benar atau hubungi admin.</div>`) : "";
+  const form = st === "Pembayaran Diterima" ? `<div class="alert ok">Pembayaran sudah diterima, tidak perlu mengirim bukti lagi.</div>` : !S.assets ? `<div class="alert warn">Unggah bukti transfer tidak tersedia di tampilan ini.</div>` :
+    `<form class="card" id="frm-pay" novalidate><h3>Formulir konfirmasi pembayaran</h3><p class="muted small" style="margin-top:0">Nomor pendaftaran <b>${esc(k.reg)}</b> terhubung otomatis. Transfer ke ${esc(p.bank)} ${esc(p.account_no)} a.n. ${esc(p.account_name)}.</p><div id="payErr"></div>
+     <div class="row"><div class="f"><label for="p_name">Nama lengkap calon peserta didik</label><input id="p_name" name="p_name" value="${esc(k.full_name)}"></div><div class="f"><label for="p_date">Tanggal pembayaran</label><input id="p_date" name="p_date" type="date" max="${today()}" value="${today()}"></div></div>
+     <div class="row"><div class="f"><label for="p_amount">Nominal pembayaran (Rp)</label><input id="p_amount" name="p_amount" type="number" min="1" step="1" inputmode="numeric" value="${feeTotal() || ""}"></div><div class="f"><label for="p_bank">Nama bank pengirim</label><input id="p_bank" name="p_bank" placeholder="Contoh: BRI"></div></div>
+     <div class="row full"><div class="f"><label for="p_file">Bukti transfer (JPG, PNG, atau PDF, maksimal ${esc(p.proof_max_mb)} MB)</label><input id="p_file" name="p_file" type="file" accept=".jpg,.jpeg,.png,.pdf"></div></div><button class="btn gold">Kirim bukti pembayaran</button></form>`;
+  const hist = pays.length ? `<h3 style="margin-top:18px">Riwayat pembayaran</h3><div class="tablewrap"><table style="min-width:520px"><thead><tr><th>Tgl bayar</th><th class="num">Nominal</th><th>Bank</th><th>Bukti</th><th>Status</th></tr></thead><tbody>${pays.map(x => { const v = verdictOf(x); return `<tr><td>${fmtDate(x.date)}</td><td class="num">${rp(x.amount)}</td><td>${esc(x.bank)}</td><td>${fileLink(x.assetId, x.mime, x.fname)}</td><td>${pill(payStatusOf(x))}${v?.notes ? `<div class="small">${esc(v.notes)}</div>` : ""}</td></tr>`; }).join("")}</tbody></table></div>` : "";
+  return `${banner}<div class="grid" style="margin-bottom:14px"><div class="card stat"><div class="muted small">Status pembayaran</div><div style="margin-top:6px">${pill(st)}</div></div><div class="card stat"><div class="muted small">Total tagihan</div><div class="n" style="font-size:1.4rem">${rp(feeTotal())}</div></div><div class="card stat"><div class="muted small">Terverifikasi diterima</div><div class="n" style="font-size:1.4rem">${rp(paid)}</div></div></div>${form}${hist}`;
+}
+/* ----- admin: pembayaran ----- */
+const vPay = needAdmin(() => {
+  const all = allPays(), f = S.pf, list = all.filter(p => !f || payStatusOf(p) === f), cnt = s => all.filter(p => payStatusOf(p) === s).length;
+  const chips = [["", "Semua (" + all.length + ")"], ...PAY_ST.map(s => [s, s + " (" + cnt(s) + ")"])].map(([v, t]) => `<button class="btn sm ${f === v ? "" : "line"}" data-act="pf" data-v="${esc(v)}">${esc(t)}</button>`).join("");
+  return `<section class="blk"><h1>Pembayaran masuk</h1><p class="muted">Periksa bukti transfer lalu setujui atau tolak. Status tidak berubah otomatis saat bukti diunggah.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${chips}</div>
+   ${list.length ? `<div class="grid g2">${list.map(payCard).join("")}</div>` : `<div class="empty card">Belum ada pembayaran${f ? " dengan status ini" : ""}.</div>`}</section>`;
+});
+function payCard(p) {
+  const v = verdictOf(p), st = payStatusOf(p), k = kids().find(x => x.reg === p.reg);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><div class="muted small">${esc(p.reg)}</div><h3 style="margin:0">${esc(p.student)}</h3></div>${pill(st)}</div>
+   <dl class="kv" style="margin:10px 0"><dt>Nominal</dt><dd><b>${rp(p.amount)}</b> <span class="muted small">(tagihan ${rp(feeTotal())})</span></dd><dt>Tgl bayar</dt><dd>${fmtDate(p.date)}</dd><dt>Bank pengirim</dt><dd>${esc(p.bank)}</dd><dt>Diunggah</dt><dd>${fmtDT(p.created)}</dd><dt>Bukti</dt><dd>${fileLink(p.assetId, p.mime, p.fname)}</dd>${v ? `<dt>Diverifikasi</dt><dd>${esc(v.by)} · ${fmtDT(v.at)}${v.notes ? `<br>Catatan: ${esc(v.notes)}` : ""}</dd>` : ""}</dl>
+   <form class="pvf" data-uid="${esc(p.uid)}" data-id="${esc(p.id)}" data-reg="${esc(p.reg)}"><div class="row"><label>Status<select name="st">${PAY_ST.map(s => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select></label><label>Catatan / alasan penolakan<input name="nt" value="${esc(v?.notes || "")}"></label></div><div class="err" hidden></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm">Simpan verifikasi</button>${k?.phone ? `<a class="btn line sm" target="_blank" rel="noopener" href="${esc(waLink(k.phone, "Halo, kami admin " + cfg().school_name + " terkait pembayaran PPDB atas nama " + p.student + " (" + p.reg + ")."))}">Hubungi pendaftar</a>` : ""}</div></form></div>`;
+}
+/* ----- admin: pengaturan pusat ----- */
+function initDr() { if (!S.dr) S.dr = { fees: clone(feeList()), docs: clone(docReqs()), stages: clone(stageList()) }; return S.dr; }
+const vSetPusat = needAdmin(() => {
+  const d = initDr(), p = payCfg(), dis = S.owner ? "" : "disabled", pays = allPays();
+  const inp = (id, l, v, x = "") => `<div class="f"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" ${dis} ${x}></div>`;
+  const save = id => S.owner ? `<button class="btn" style="margin-top:10px">Simpan</button>` : "";
+  const sec = (key, t, ic, body) => `<div class="card" id="sec-${key}" style="margin-bottom:14px"><h2 style="display:flex;gap:8px;align-items:center;font-size:1.15rem">${ico(ic)}${t}</h2>${body}</div>`;
+  const rowIn = (g, i, k, l, v, type = "text") => `<div class="f"><label>${l}</label><input type="${type}" ${type === "number" ? 'min="0" step="1" inputmode="numeric"' : ""} data-dr="${g}" data-i="${i}" data-k="${k}" value="${esc(v ?? "")}" ${dis}></div>`;
+  const delBtn = (g, i) => S.owner ? `<button type="button" class="btn danger sm" data-act="dr-del" data-g="${g}" data-i="${i}">Hapus</button>` : "";
+  const addBtn = (g, t) => S.owner ? `<button type="button" class="btn line sm" data-act="dr-add" data-g="${g}">${t}</button>` : "";
+  return `<section class="blk"><h1>Pengaturan Pusat Informasi</h1><div class="pill info" style="margin-bottom:10px">Anda masuk sebagai ${roleName()}</div>
+   ${S.owner ? "" : `<div class="alert info">Rekening, kontak, biaya, dokumen, dan jadwal hanya dapat diubah oleh Admin Master (pemilik halaman). Anda dapat melihatnya dan memverifikasi pembayaran.</div>`}
+   <p class="muted small">Semua perubahan tersimpan permanen di database setelah menekan Simpan, lalu langsung tampil kepada pendaftar.</p>
+   ${sec("a", "A. Rekening pembayaran", "rekening", `<form id="set-pay" novalidate><div id="errA"></div><div class="row">${inp("a_bank", "Nama bank", p.bank)}${inp("a_no", "Nomor rekening", p.account_no, 'inputmode="numeric"')}${inp("a_name", "Nama pemilik rekening", p.account_name)}</div>${save()}</form>`)}
+   ${sec("b", "B. Kontak admin", "kontak", `<form id="set-contact" novalidate><div id="errB"></div><div class="row">${inp("b_name", "Nama admin", p.admin_name)}${inp("b_wa", "Nomor WhatsApp", p.wa, 'inputmode="tel"')}</div><div class="f"><label for="b_msg">Pesan otomatis WhatsApp</label><textarea id="b_msg" ${dis}>${esc(p.wa_message)}</textarea></div>${save()}</form>`)}
+   ${sec("c", "C. Biaya pendaftaran", "biaya", `<form id="set-fees" novalidate><div id="errC"></div>${d.fees.map((r, i) => `<div class="drow">${rowIn("fees", i, "name", "Komponen", r.name)}${rowIn("fees", i, "amount", "Nominal (Rp)", r.amount, "number")}${rowIn("fees", i, "note", "Keterangan", r.note)}${delBtn("fees", i)}</div>`).join("") || `<div class="empty">Belum ada komponen.</div>`}
+     <p style="font-weight:700;font-size:1.05rem">Total otomatis: <span id="feeTotal">${rp(sumFees(d.fees))}</span></p><div style="display:flex;gap:8px;flex-wrap:wrap">${addBtn("fees", "+ Tambah komponen")}${save()}</div></form>`)}
+   ${sec("d", "D. Dokumen persyaratan", "dokumen", `<form id="set-docs" novalidate><div id="errD"></div>${d.docs.map((r, i) => `<div class="drow">${rowIn("docs", i, "name", "Nama dokumen", r.name)}${rowIn("docs", i, "desc", "Deskripsi / ketentuan unggahan", r.desc)}
+     <div class="f"><label>Format file</label><div style="display:flex;gap:10px;flex-wrap:wrap;min-height:42px;align-items:center">${["jpg", "png", "pdf"].map(x => `<label style="display:flex;gap:4px;align-items:center;font-weight:500;margin:0"><input type="checkbox" style="width:auto;min-height:0" data-dr="docs" data-i="${i}" data-k="fmt-${x}" ${(r.formats || []).includes(x) ? "checked" : ""} ${dis}>${x === "jpg" ? "JPG/JPEG" : x.toUpperCase()}</label>`).join("")}</div></div>
+     ${rowIn("docs", i, "maxMB", "Ukuran maks. (MB)", r.maxMB, "number")}<label style="display:flex;gap:6px;align-items:center;font-weight:500;margin:0"><input type="checkbox" style="width:auto;min-height:0" data-dr="docs" data-i="${i}" data-k="required" ${r.required ? "checked" : ""} ${dis}>Wajib</label>${delBtn("docs", i)}</div>`).join("")}
+     <div style="display:flex;gap:8px;flex-wrap:wrap">${addBtn("docs", "+ Tambah dokumen")}${save()}</div></form>`)}
+   ${sec("e", "E. Pembayaran", "bayar", `<div class="grid" style="margin-bottom:10px"><div class="card stat"><div class="muted small">Pembayaran masuk</div><div class="n">${pays.length}</div></div><div class="card stat"><div class="muted small">Menunggu verifikasi</div><div class="n">${pays.filter(x => payStatusOf(x) === "Menunggu Verifikasi").length}</div></div></div>
+     <p><a class="btn sm" href="#pembayaran">Buka daftar pembayaran dan verifikasi</a></p><form id="set-proof" novalidate><div id="errE"></div><div class="row">${inp("e_max", "Ukuran maksimal bukti transfer (MB)", p.proof_max_mb, 'type="number" min="1" max="10"')}</div>${save()}</form>`)}
+   ${sec("f", "F. Jadwal pendaftaran", "jadwal", `<form id="set-stages" novalidate><div id="errF"></div>${d.stages.map((r, i) => `<div class="drow">${rowIn("stages", i, "name", "Nama tahapan", r.name)}${rowIn("stages", i, "start", "Mulai", r.start, "date")}${rowIn("stages", i, "end", "Selesai", r.end, "date")}${rowIn("stages", i, "note", "Keterangan", r.note)}${delBtn("stages", i)}</div>`).join("")}
+     <div style="display:flex;gap:8px;flex-wrap:wrap">${addBtn("stages", "+ Tambah tahapan")}${save()}</div></form>`)}
+   <div class="card"><h2 style="font-size:1.15rem">Catatan aktivitas admin</h2>${S.audit.length ? `<div class="tablewrap"><table style="min-width:420px"><tbody>${S.audit.slice(0, 15).map(a => `<tr><td class="small" style="white-space:nowrap">${fmtDT(a.at)}</td><td>${esc(a.role)}</td><td>${esc(a.action)}${a.detail ? `<div class="muted small">${esc(a.detail)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="muted">Belum ada aktivitas tercatat.</div>`}</div></section>`;
+});
+function notifyVerdicts() {
+  for (const d of S.pvDocs) for (const [id, v] of Object.entries(d.children || {})) {
+    if (d.uid !== S.uid || !v || v.status === "Menunggu Verifikasi") continue;
+    const key = "ppdb-seen-" + id + "-" + v.status; let seen = S.seen.has(key);
+    if (!seen) { try { seen = !!localStorage.getItem(key); if (!seen) localStorage.setItem(key, "1"); } catch (e) { } S.seen.add(key); }
+    if (!seen) toast(v.status === "Pembayaran Diterima" ? "Pembayaran Anda telah diterima." : "Pembayaran Anda ditolak. Lihat alasannya di Konfirmasi Bayar.");
+  }
+}
+/* ----- pusat: aksi ----- */
+function checkFile(file, r) {
+  const mx = Number(r.maxMB) || 2;
+  if (!file) return "Pilih berkas terlebih dahulu.";
+  if (file.size > mx * 1024 * 1024) return "Ukuran maksimal " + mx + " MB.";
+  if (!mimesOf(r.formats).includes(file.type)) return "Format harus " + fmtLabel(r.formats) + ".";
+  return "";
+}
+async function uploadDoc(reg, type, file) {
+  const r = reqOf(type), k = mine().find(x => x.reg === reg); if (!r || !k) throw new Error("Data tidak ditemukan.");
+  const bad = checkFile(file, r); if (bad) throw new Error(bad);
+  const old = (k.documents || []).find(d => d.type === type);
+  if (old && old.status === "Valid") throw new Error("Dokumen sudah diverifikasi dan tidak dapat diganti.");
+  const up = await S.assets.upload(file, { type: file.type });
+  try { await patchKid(reg, n => { n.documents = (n.documents || []).filter(d => d.type !== type); n.documents.push({ type, name: file.name.slice(0, 120), size: file.size, mime: file.type, assetId: up.id, status: "Menunggu", notes: "", at: new Date().toISOString() }); }); }
+  catch (e) { S.assets.delete(up.id).catch(() => { }); throw e; }
+  if (old && old.assetId) S.assets.delete(old.assetId).catch(() => { });
+}
+const showErr = (id, m) => { const el = $("#" + id); if (el) el.innerHTML = m ? `<div class="alert bad" role="alert">${esc(m)}</div>` : ""; return !m; };
+const ownerOnly = () => { if (!S.owner) throw new Error("Hanya Admin Master yang dapat mengubah bagian ini."); };
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-act]"); if (!a) return; const act = a.dataset.act;
+  try {
+    if (act === "copy") await copyText(a.dataset.v, a.dataset.m);
+    else if (act === "pf") { S.pf = a.dataset.v; render(); }
+    else if (act === "dr-add") {
+      ownerOnly(); const g = a.dataset.g, id = rand("abcdefghjkmnpqrstuvwxyz23456789", 6);
+      initDr()[g].push({ fees: { id: "f" + id, name: "", amount: 0, note: "" }, docs: { id: "d" + id, name: "", desc: "", formats: ["jpg", "png", "pdf"], maxMB: 2, required: false }, stages: { id: "t" + id, name: "", start: "", end: "", note: "" } }[g]); render();
+    }
+    else if (act === "dr-del") { ownerOnly(); initDr()[a.dataset.g].splice(Number(a.dataset.i), 1); render(); }
+  } catch (err) { toast(err.message || "Gagal"); }
+});
+document.addEventListener("input", e => {
+  const t = e.target, g = t.dataset && t.dataset.dr; if (!g || !S.dr) return;
+  const row = S.dr[g][Number(t.dataset.i)]; if (!row) return; const k = t.dataset.k;
+  if (k.startsWith("fmt-")) { const x = k.slice(4), s = new Set(row.formats || []); t.checked ? s.add(x) : s.delete(x); row.formats = [...s]; }
+  else if (t.type === "checkbox") row[k] = t.checked; else row[k] = t.value;
+  if (g === "fees") { const el = $("#feeTotal"); if (el) el.textContent = rp(sumFees(S.dr.fees)); }
+});
+document.addEventListener("change", e => { if (e.target.id === "pchild") { S.pChild = e.target.value; render(); } });
+document.addEventListener("submit", async e => {
+  const f = e.target, id = f.id || "";
+  if (!(f.classList.contains("docup") || f.classList.contains("pvf") || ["frm-pay", "set-pay", "set-contact", "set-fees", "set-docs", "set-proof", "set-stages"].includes(id))) return;
+  e.preventDefault(); if (S.busy) return;
+  try {
+    if (f.classList.contains("docup")) {
+      const file = f.elements.file.files[0], er = $(".err", f), r = reqOf(f.dataset.type), bad = r ? checkFile(file, r) : "Dokumen tidak dikenal.";
+      if (bad) { er.hidden = false; er.textContent = bad; return; } er.hidden = true;
+      S.busy = true; const b = $("button", f); b.disabled = true; b.textContent = "Mengunggah…";
+      try { await uploadDoc(f.dataset.reg, f.dataset.type, file); toast("Dokumen tersimpan."); } finally { S.busy = false; }
+      render();
+    } else if (id === "frm-pay") {
+      const g = n => f.elements[n].value.trim(), file = f.elements.p_file.files[0], p = payCfg(), k = mine().find(x => x.reg === S.pChild) || mine()[0], amt = Number(g("p_amount"));
+      const bad = !k ? "Data pendaftaran tidak ditemukan." : g("p_name").length < 3 ? "Nama lengkap minimal 3 karakter." : !g("p_date") || g("p_date") > today() ? "Tanggal pembayaran tidak valid (tidak boleh di masa depan)."
+        : !(Number.isInteger(amt) && amt > 0) ? "Nominal harus berupa angka bulat lebih dari 0." : !g("p_bank") ? "Nama bank pengirim wajib diisi."
+          : !file ? "Bukti transfer wajib diunggah." : file.size > p.proof_max_mb * 1048576 ? "Ukuran bukti maksimal " + p.proof_max_mb + " MB." : !["image/jpeg", "image/png", "application/pdf"].includes(file.type) ? "Format bukti harus JPG, PNG, atau PDF." : "";
+      if (!showErr("payErr", bad)) return;
+      S.busy = true; const b = $("button", f); b.disabled = true; b.textContent = "Mengirim…"; let up;
+      try {
+        up = await S.assets.upload(file, { type: file.type });
+        const pid = "P" + Date.now().toString(36).toUpperCase() + rand("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 3);
+        const rec = { id: pid, reg: k.reg, uid: S.uid, student: g("p_name"), date: g("p_date"), amount: amt, bank: g("p_bank").slice(0, 60), assetId: up.id, fname: file.name.slice(0, 120), mime: file.type, size: file.size, created: new Date().toISOString() };
+        const ref = S.db.doc("payments/" + S.uid), s = await ref.get();
+        if (s.exists) await ref.update({ children: { [pid]: rec } }); else await ref.set({ uid: S.uid, children: { [pid]: rec } });
+      } catch (err) { if (up) S.assets.delete(up.id).catch(() => { }); throw err; } finally { S.busy = false; }
+      toast("Bukti terkirim. Status: Menunggu Verifikasi."); render();
+    } else if (f.classList.contains("pvf")) {
+      const st = f.elements.st.value, nt = f.elements.nt.value.trim(), er = $(".err", f);
+      if (st === "Pembayaran Ditolak" && !nt) { er.hidden = false; er.textContent = "Alasan penolakan wajib diisi agar orang tua mengetahuinya."; return; } er.hidden = true;
+      const ref = S.db.doc("payverify/" + f.dataset.uid), s = await ref.get(), rec = { status: st, notes: nt, by: roleName(), byId: S.uid, at: new Date().toISOString(), reg: f.dataset.reg };
+      if (s.exists) await ref.update({ children: { [f.dataset.id]: rec } }); else await ref.set({ uid: f.dataset.uid, children: { [f.dataset.id]: rec } });
+      audit("Verifikasi pembayaran: " + st, f.dataset.reg); toast("Verifikasi pembayaran disimpan.");
+    } else if (id === "set-pay") {
+      ownerOnly(); const b = $("#a_bank").value.trim(), n = $("#a_no").value.replace(/\s/g, ""), nm = $("#a_name").value.trim();
+      const bad = !b ? "Nama bank wajib diisi." : !/^\d{6,20}$/.test(n) ? "Nomor rekening harus 6 sampai 20 digit angka." : nm.length < 3 ? "Nama pemilik rekening wajib diisi." : "";
+      if (!showErr("errA", bad)) return;
+      await S.db.doc("config/payment").set({ ...payCfg(), bank: b, account_no: n, account_name: nm }); audit("Ubah rekening pembayaran"); toast("Rekening disimpan.");
+    } else if (id === "set-contact") {
+      ownerOnly(); const nm = $("#b_name").value.trim(), wa = $("#b_wa").value.trim(), msg = $("#b_msg").value.trim(), n = waNum(wa);
+      const bad = !nm ? "Nama admin wajib diisi." : !/^62\d{8,13}$/.test(n) ? "Nomor WhatsApp tidak valid (contoh 08123456789)." : !msg ? "Pesan otomatis wajib diisi." : "";
+      if (!showErr("errB", bad)) return;
+      await S.db.doc("config/payment").set({ ...payCfg(), admin_name: nm, wa, wa_message: msg }); audit("Ubah kontak admin"); toast("Kontak disimpan.");
+    } else if (id === "set-fees") {
+      ownerOnly(); const items = S.dr.fees.map(r => ({ id: r.id, name: String(r.name || "").trim(), amount: Number(r.amount), note: String(r.note || "").trim() }));
+      const bad = !items.length ? "Minimal satu komponen biaya." : items.some(r => !r.name) ? "Nama komponen wajib diisi." : items.some(r => !(Number.isInteger(r.amount) && r.amount >= 0)) ? "Nominal harus angka bulat, minimal 0." : "";
+      if (!showErr("errC", bad)) return;
+      await S.db.doc("config/fees").set({ items }); S.dr.fees = clone(items); audit("Ubah rincian biaya", "Total " + rp(sumFees(items))); toast("Biaya disimpan. Total " + rp(sumFees(items)));
+    } else if (id === "set-docs") {
+      ownerOnly(); const items = S.dr.docs.map(r => ({ id: r.id, name: String(r.name || "").trim(), desc: String(r.desc || "").trim(), formats: r.formats || [], maxMB: Number(r.maxMB), required: !!r.required }));
+      const bad = !items.length ? "Minimal satu dokumen." : items.some(r => !r.name) ? "Nama dokumen wajib diisi." : items.some(r => !r.formats.length) ? "Pilih minimal satu format file." : items.some(r => !(r.maxMB > 0 && r.maxMB <= 10)) ? "Ukuran maksimal antara 0,1 dan 10 MB." : "";
+      if (!showErr("errD", bad)) return;
+      await S.db.doc("config/docreq").set({ items }); S.dr.docs = clone(items); audit("Ubah dokumen persyaratan"); toast("Dokumen persyaratan disimpan.");
+    } else if (id === "set-proof") {
+      ownerOnly(); const m = Number($("#e_max").value); if (!showErr("errE", Number.isInteger(m) && m >= 1 && m <= 10 ? "" : "Ukuran harus angka bulat 1 sampai 10 MB.")) return;
+      await S.db.doc("config/payment").set({ ...payCfg(), proof_max_mb: m }); audit("Ubah batas ukuran bukti transfer"); toast("Pengaturan disimpan.");
+    } else if (id === "set-stages") {
+      ownerOnly(); const items = S.dr.stages.map(r => ({ id: r.id, name: String(r.name || "").trim(), start: r.start || "", end: r.end || "", note: String(r.note || "").trim() }));
+      const bad = !items.length ? "Minimal satu tahapan." : items.some(r => !r.name) ? "Nama tahapan wajib diisi." : items.some(r => r.start && r.end && r.end < r.start) ? "Tanggal selesai tidak boleh sebelum tanggal mulai." : "";
+      if (!showErr("errF", bad)) return;
+      await S.db.doc("config/stages").set({ items }); S.dr.stages = clone(items); audit("Ubah jadwal pendaftaran"); toast("Jadwal disimpan.");
+    }
+  } catch (err) { S.busy = false; toast("Gagal: " + (err.message || err.code || "error")); render(); }
+});
+
+/* ---------- render + events ---------- */
+function render() {
+  const r = S.route; let html;
+  if (r === "beranda") html = vBeranda(); else if (r === "info") html = vInfo(); else if (r === "galeri") html = vGaleri();
+  else if (r === "daftar") html = vDaftar(); else if (r === "sukses") html = vSukses(); else if (r === "cek-status") html = vStatus(S.statusRes);
+  else if (r === "admin") html = vDash(); else if (r === "pendaftar") html = vList(); else if (r.startsWith("rinci-")) html = vDetail(r.slice(6));
+  else if (r.startsWith("pusat")) html = vPusat(r); else if (r === "pembayaran") html = vPay(); else if (r === "pengaturan-pusat") html = vSetPusat();
+  else if (r === "galeri-admin") html = vGalAdm(); else if (r === "pengaturan-sekolah") html = vSet(); else html = vBeranda();
+  $("#app").innerHTML = shell(html);
+  if (r === "daftar") wireDaftar(); if (r === "sukses") drawQR();
+}
+const EDITING = ["daftar", "pengaturan-sekolah", "cek-status", "galeri-admin"];
+function refresh() {
+  const a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && $("#view")?.contains(a);
+  if (typing && (EDITING.includes(S.route) || S.route.startsWith("rinci-") || S.route.startsWith("pusat-") || S.route === "pembayaran" || S.route === "pengaturan-pusat" || S.route === "pendaftar" || S.route === "admin")) return;
+  if (S.busy) return; render();
+}
+window.addEventListener("hashchange", () => { S.route = location.hash.slice(1) || "beranda"; S.confirm = null; S.dr = null; if (S.route !== "cek-status") S.statusRes = null; render(); window.scrollTo(0, 0); });
+
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-act]"); if (!a || a.closest("#reg")) return; const act = a.dataset.act;
+  try {
+    if (act === "lb") { $("#lbHost").innerHTML = `<div class="lb" data-act="lbx" role="dialog" aria-label="Foto"><div><img src="${esc(a.dataset.src)}" alt=""><p>${esc(a.dataset.t)}</p></div></div>`; }
+    else if (act === "lbx") $("#lbHost").innerHTML = "";
+    else if (act === "again") { S.lastReg = null; }
+    else if (act === "pg") { S.page += Number(a.dataset.d); render(); }
+    else if (act === "csv") exportCsv();
+    else if (act === "backup") await save("backup-ppdb-" + today() + ".json", JSON.stringify({ exported: new Date().toISOString(), setting: S.setting, gallery: S.gallery, applicants: S.docs.flatMap(d => Object.values(d.children || {})), pusat: { pay: S.pay, fees: S.fees, docreq: S.docreq, stages: S.stages, payments: S.payDocs, verdicts: S.pvDocs } }, null, 2));
+    else if (act === "dlReceipt" || act === "showReceipt") {
+      const k = kids().find(x => x.reg === a.dataset.reg) || S.lastReg; if (!k) return;
+      if (act === "showReceipt") { $("#view").insertAdjacentHTML("beforeend", `<div style="margin-top:16px">${receipt(k)}</div>`); drawQR(); a.remove(); return; }
+      if (!$("#qr")) { $("#view").insertAdjacentHTML("beforeend", `<div id="tmpq" hidden>${receipt(k)}</div>`); drawQR(); await new Promise(r => setTimeout(r, 120)); }
+      await save("bukti-" + k.reg + ".html", receiptHtml(k)); $("#tmpq")?.remove();
+    }
+    else if (act === "del") {
+      if (S.confirm !== "del-" + a.dataset.reg) { S.confirm = "del-" + a.dataset.reg; render(); setTimeout(() => { if (S.confirm === "del-" + a.dataset.reg) { S.confirm = null; render(); } }, 4000); return; }
+      await patchKid(a.dataset.reg, n => { n.deleted = true; n.deleted_at = new Date().toISOString(); }); S.confirm = null; toast("Pendaftar dihapus."); location.hash = "pendaftar";
+    }
+    else if (act === "galdel") {
+      const id = a.dataset.id; if (S.confirm !== "gal-" + id) { S.confirm = "gal-" + id; render(); setTimeout(() => { if (S.confirm === "gal-" + id) { S.confirm = null; render(); } }, 4000); return; }
+      const g = S.gallery.find(x => x.id === id); await S.db.doc("gallery/" + id).delete(); S.confirm = null;
+      if (g?.assetId && S.assets) S.assets.delete(g.assetId).catch(() => { }); toast("Foto dihapus.");
+    }
+  } catch (err) { toast("Gagal: " + (err.message || err.code || "error")); }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target; if (f.id === "reg") return; e.preventDefault();
+  try {
+    if (f.id === "stf") {
+      const reg = $("#s_reg").value.trim().toUpperCase(), sec = $("#s_sec").value.trim(); S.q = { reg, sec };
+      S.statusRes = kids().find(k => k.reg === reg && (k.nik === sec || k.code === sec.toLowerCase())) || "none"; render();
+    } else if (f.id === "flt") {
+      S.filter = { q: $("#fq").value.trim(), status: $("#fs").value, path: $("#fp").value, from: $("#ff").value, to: $("#ft").value }; S.page = 1; render();
+    } else if (f.id === "qrf") {
+      const p = $("#qrin").value.trim().split(":"), k = p.length === 3 && p[0] === "PPDB" ? kids().find(x => x.reg === p[1] && x.code === p[2]) : null;
+      $("#qrres").innerHTML = k ? `<div class="alert ok" style="margin-top:10px">Valid: <a href="#rinci-${esc(k.reg)}">${esc(k.reg)}</a> · ${esc(k.full_name)} · ${pill(k.status)}</div>` : `<div class="alert bad" style="margin-top:10px">Kode tidak cocok dengan data pendaftar mana pun.</div>`;
+    } else if (f.id === "stf2") {
+      const st = $("#n_st").value, nt = $("#n_nt").value.trim(), er = $("#n_err");
+      if (st === "Perlu Perbaikan" && !nt) { er.hidden = false; er.textContent = "Catatan wajib diisi agar pendaftar tahu apa yang diperbaiki."; return; }
+      await patchKid(f.dataset.reg, n => { n.status = st; n.history = [...(n.history || []), { status: st, notes: nt, at: new Date().toISOString(), by: "Admin" }]; }); toast("Status diperbarui.");
+    } else if (f.classList.contains("docf")) {
+      await patchKid(f.dataset.reg, n => { const d = n.documents[Number(f.dataset.i)]; d.status = f.st.value; d.notes = f.nt.value.trim(); }); toast("Dokumen diperbarui.");
+    } else if (f.id === "galf") {
+      const t = $("#g_t").value.trim(), file = $("#g_f").files[0], er = $("#galErr");
+      const bad = !t ? "Judul wajib diisi." : !file ? "Pilih foto." : file.size > 3 * 1024 * 1024 ? "Ukuran maksimal 3 MB." : !["image/jpeg", "image/png", "image/webp"].includes(file.type) ? "Format harus JPG/PNG/WebP." : "";
+      if (bad) { er.innerHTML = `<div class="alert bad">${bad}</div>`; return; }
+      const up = await S.assets.upload(file, { type: file.type });
+      await S.db.collection("gallery").add({ title: t, category: $("#g_c").value, assetId: up.id, sort: Date.now() }); toast("Foto ditambahkan.");
+    } else if (f.id === "setf") {
+      const g = n => $("#c_" + n).value.trim(), er = $("#setErr"), lines = s => s.split(/\n/).map(x => x.trim()).filter(Boolean);
+      const paths = lines(g("paths")).map(l => { const [n, ...d] = l.split("|"); return { name: n.trim(), description: d.join("|").trim() }; }).filter(p => p.name);
+      let bad = ""; if (!g("school_name")) bad = "Nama sekolah wajib diisi."; else if (!g("registration_start") || !g("registration_end") || g("registration_end") < g("registration_start")) bad = "Tanggal pendaftaran tidak valid."; else if (!(Number(g("quota")) >= 1)) bad = "Kuota minimal 1."; else if (!paths.length) bad = "Isi minimal satu jalur.";
+      if (bad) { er.innerHTML = `<div class="alert bad" role="alert">${bad}</div>`; window.scrollTo(0, 0); return; }
+      const data = { ...(S.setting || {}), school_name: g("school_name"), address: g("address"), phone: g("phone"), email: g("email"), website: g("website"), principal_name: g("principal_name"), principal_greeting: g("principal_greeting"),
+        academic_year: g("academic_year"), registration_start: g("registration_start"), registration_end: g("registration_end"), announcement_date: g("announcement_date"), is_open: $("#c_is_open").value === "1",
+        quota: Number(g("quota")), fee: Number(g("fee") || 0), paths, requirements: lines($("#c_requirements").value), flow: lines($("#c_flow").value) };
+      const lf = $("#c_logo").files[0]; if (lf) { if (lf.size > 1024 * 1024) { er.innerHTML = `<div class="alert bad">Logo maksimal 1 MB.</div>`; return; } data.logoAsset = (await S.assets.upload(lf, { type: lf.type })).id; }
+      await S.db.doc("config/school").set(data); er.innerHTML = ""; toast("Pengaturan disimpan.");
+    }
+  } catch (err) { toast("Gagal: " + (err.message || err.code || "error")); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#lbHost").innerHTML = ""; });
+function exportCsv() {
+  const q = v => { v = String(v ?? ""); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const head = ["No. Registrasi", "Nama", "NIK", "NISN", "Tempat Lahir", "Tanggal Lahir", "JK", "Agama", "Alamat", "Asal Sekolah", "No HP", "Email", "Jalur", "Status", "Nama Ayah", "Nama Ibu", "Tanggal Daftar"];
+  const rows = filtered().map(k => [k.reg, k.full_name, "=\"" + k.nik.replace(/\D/g, "") + "\"", "=\"" + k.nisn.replace(/\D/g, "") + "\"", k.birth_place, k.birth_date, k.gender, k.religion, k.address, k.origin_school, k.phone, k.email, k.path, k.status, k.father_name, k.mother_name, k.created]
+    .map((v, i) => i === 2 || i === 3 ? '"' + v.replace(/"/g, '""') + '"' : q(v)).join(";"));
+  save("pendaftar-ppdb-" + today() + ".csv", "\uFEFF" + head.map(h => '"' + h + '"').join(";") + "\n" + rows.join("\n"));
+}
+
+/* ---------- boot ---------- */
+(async function boot() {
+  S.route = location.hash.slice(1) || "beranda"; render();
+  const timer = setTimeout(() => { if (!S.ready) { S.dbError = "tidak ada jawaban"; render(); } }, 10000);
+  try {
+    S.db = await claude.use("db"); S.assets = await claude.use("assets"); S.dl = await claude.use("downloads");
+    const user = await claude.use("user"); S.uid = user ? await user.id() : null; S.admin = user ? (await user.canEdit()) : false; S.owner = user ? (await user.isOwner()) : false;
+  } catch (e) { S.dbError = e.code || "error"; }
+  S.ready = true; clearTimeout(timer); render();
+  if (!S.db) return;
+  const err = e => { S.dbError = e.code || "error"; refresh(); };
+  S.db.doc("config/school").onSnapshot(s => { S.setting = s.exists ? clone(s.data()) : null; refresh(); }, err);
+  S.db.collection("gallery").onSnapshot(q => { S.gallery = q.docs.map(d => ({ id: d.id, ...clone(d.data()) })).sort((a, b) => (a.sort || 0) - (b.sort || 0)); refresh(); }, err);
+  const sub = (path, key) => S.db.doc(path).onSnapshot(x => { S[key] = x.exists ? clone(x.data()) : null; refresh(); }, err);
+  sub("config/payment", "pay"); sub("config/fees", "fees"); sub("config/docreq", "docreq"); sub("config/stages", "stages");
+  const cl = q => q.docs.map(d => clone(d.data()));
+  if (S.admin) {
+    S.db.collection("applicants").onSnapshot(q => { S.docs = cl(q); refresh(); }, err);
+    S.db.collection("payments").onSnapshot(q => { S.payDocs = cl(q); refresh(); }, err);
+    S.db.collection("payverify").onSnapshot(q => { S.pvDocs = cl(q); notifyVerdicts(); refresh(); }, err);
+    S.db.collection("audit").onSnapshot(q => { S.audit = q.docs.map(d => clone(d.data())).sort((a, b) => (b.at || "").localeCompare(a.at || "")); refresh(); }, err);
+  } else if (S.uid) {
+    S.db.doc("applicants/" + S.uid).onSnapshot(x => { S.docs = x.exists ? [clone(x.data())] : []; refresh(); }, err);
+    S.db.doc("payments/" + S.uid).onSnapshot(x => { S.payDocs = x.exists ? [clone(x.data())] : []; refresh(); }, err);
+    S.db.doc("payverify/" + S.uid).onSnapshot(x => { S.pvDocs = x.exists ? [clone(x.data())] : []; notifyVerdicts(); refresh(); }, err);
+  }
+})();
+</script>
+</body>
+</html>
